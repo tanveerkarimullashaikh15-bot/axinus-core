@@ -251,7 +251,7 @@ const tex=s=>{s=s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]*)\}/g,'$1').r
 for(let i=0;i<3;i++)s=s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>'('+a+')/('+b+')');
 return s.replace(/[{}]/g,'').replace(/\\[,;!]/g,' ').replace(/\\\\/g,' ').trim();};
 t=t.replace(/\\\[([\s\S]*?)\\\]/g,(m,x)=>'\n$$'+tex(x)+'$$\n').replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>'\n$$'+tex(x)+'$$\n').replace(/\\\(([\s\S]*?)\\\)/g,(m,x)=>tex(x));
-const inl=s=>E(s).replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>').replace(/(^|[\s(])_([^_\s][^_\n]*?)_(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>');
+const inl=s=>E(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>').replace(/(^|[\s(])_([^_\s][^_\n]*?)_(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>');
 const L=t.split('\n'),o=[];let i=0;
 const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
 while(i<L.length){const l=L[i];let m;

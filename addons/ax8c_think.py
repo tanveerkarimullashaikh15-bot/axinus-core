@@ -3,19 +3,35 @@
 import re as _re_t
 _AXPRIV = _re_t.compile(r"(?i)(whatsapp|youtube|yt\b|gmail|e-?mail|mail\b|contact|sms|message|msg|call\b|phone|dial|note|task|remind|alarm|calendar|location|password|otp|pin\b|bank|upi|payment|paytm|account|address|aadhaar|pan\b|my (file|image|photo|pdf|drive|memory)|upload|drive|screen|camera|apk|app\b|open |play |send |delete|install|volume|brightness|wifi|bluetooth|\bmera\b|\bmeri\b|\bmere\b|\bmujhe\b.*(bhej|call|dikha))")
 _AXTHINK = _re_t.compile(r"(?i)(explain|why\b|kyun|kyu\b|samjha|compare|difference|vs\b|analy[sz]e|reason|brainstorm|plan\b|strategy|solve|prove|derive|calculate|math|logic|puzzle|pros and cons|advantage|how (does|do|to|can)|kaise|what is|kya hai|should i|suggest|idea|essay|summar|code review|algorithm|debug|architecture|design)")
+_AXFMT = "\nANSWER STYLE: start with the direct answer in one or two lines; then short headed sections; use a table only for comparisons (short cells, no HTML); end with a one-line bottom line or next step. Be honest about uncertainty: say 'not confirmed' instead of guessing. NEVER invent model names, versions, dates, prices or benchmark numbers."
 _AXTSYS = "You are AXINUS, a calm, precise assistant (Jarvis-like; address the user as 'Sir'; reply in the user's language, Hinglish if they use it). Answer directly and correctly; short for simple questions, structured and detailed only when the question needs it. Reason carefully; if unsure, say so. Never invent facts."
 def _ax_hist_private():
     try: return any(_AXPRIV.search(str(h.get("content", ""))) for h in HISTORY[-4:])
     except Exception: return False
+_AXFRESH = _re_t.compile(r"(?i)(latest|newest|\bnew\b|current|currently|recent|abhi|aaj|today|tonight|this (week|month|year)|price|pricing|cost|kimat|release|released|version|v\d|202[4-9]|news|score|rank|benchmark|who is|ceo|president|prime minister|kitna|kab)")
+def fresh_ok(task):
+    t = str(task); return 8 < len(t) < 1500 and not _AXPRIV.search(t) and bool(_AXFRESH.search(t)) and not _ax_hist_private()
+def research_answer(task):
+    """Time-sensitive public question: search the web first, answer ONLY from sources, cite them."""
+    srcs = gather_sources(str(task)[:120], str(task), 6)
+    if not srcs: return "Sir, is sawal ke liye web se bharosemand source nahi mila, isliye main andaza lagakar jawab nahi dunga. Thodi der baad dobara try karein ya sawal thoda specific karein."
+    sysm = _AXTSYS + _AXFMT + "\nYou are answering a time-sensitive question. Use ONLY the numbered web sources below; cite [n] after facts. If something is missing in the sources write 'Not confirmed in sources'. Start with: Checked: " + datetime.date.today().strftime("%d %B %Y") + "." + fmt_facts(srcs)
+    m, _u = chat("think", [{"role": "system", "content": sysm}, {"role": "user", "content": str(task)}], None, 2200, 40, False)
+    t = (m.content or "").strip()
+    if not t: raise RuntimeError("empty")
+    return t + "\n\n---\n**Sources**\n" + "\n".join("%d. %s - %s" % (x["n"], x["title"].replace("*", "")[:80], x["url"]) for x in srcs)
 def think_ok(task):
     t = str(task)
     return bool(NVK) and 12 < len(t) < 3000 and not _AXPRIV.search(t) and bool(_AXTHINK.search(t) or len(t) > 140) and not _ax_hist_private()
 _ax_orig_brain = brain_loop
 def brain_loop(task):
-    if think_ok(task):
+    if fresh_ok(task):
+        try: return research_answer(task)
+        except Exception as e: print("[research] fallback:", str(e)[:120])
+    elif think_ok(task):
         try:
             hist = [h for h in HISTORY[-6:] if h.get("role") in ("user", "assistant") and isinstance(h.get("content"), str)]
-            msgs = [{"role": "system", "content": _AXTSYS + "\nDate: " + get_datetime()}] + hist + [{"role": "user", "content": str(task)}]
+            msgs = [{"role": "system", "content": _AXTSYS + _AXFMT + "\nDate: " + get_datetime()}] + hist + [{"role": "user", "content": str(task)}]
             m, _u = chat("think", msgs, None, 1800, 30, False); t = (m.content or "")
             if t and len(t.strip()) > 2:
                 try: JOB["ntools"] = 0
