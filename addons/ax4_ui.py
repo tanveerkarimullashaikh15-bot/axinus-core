@@ -327,7 +327,7 @@ const VOICES=['Puck','Charon','Kore','Fenrir','Aoede','Leda','Orus','Zephyr'];
 const vol=()=>Math.max(0,Math.min(1,parseInt(ls('axvol','100'),10)/100));
 window.AXSETUP=S=>{const c=JSON.parse(JSON.stringify(S)),v=ls('axvoice','');if(v)c.setup.generationConfig.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:v}}};
 const pc=ls('axpace','n'),lg=ls('axlang','auto');let x='';if(pc==='s')x+=' Speak slowly and clearly.';if(pc==='f')x+=' Speak at a brisk pace.';if(lg==='en')x+=' Always speak English with an Indian accent.';if(lg==='hi')x+=' Reply in simple Hindi (Hinglish) only.';
-if(x)c.setup.systemInstruction.parts[0].text+='\n'+x;window.__conn={t:Date.now(),v:v};return c;};
+x+=' PERSONALITY: speak like a calm, polished, loyal chief-of-staff with dry subtle wit used rarely; never say bhai. Mirror Sirs language: English, Hindi or Hinglish, whichever he speaks. Commands: one short line. Casual talk or brainstorming: hold a real conversation of 2 to 4 short sentences, give your honest view, point out one risk or a better option, ask at most one sharp follow-up. If Sir is wrong, say so politely with the reason.';if(x)c.setup.systemInstruction.parts[0].text+='\n'+x;window.__conn={t:Date.now(),v:v};return c;};
 window.AXGAIN=ctx=>{if(!ctx.__g){const g=ctx.createGain();g.gain.value=vol();g.connect(ctx.destination);ctx.__g=g;window.__gain=g;}return ctx.__g;};
 $('bgo').addEventListener('click',()=>{try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();}catch(e){}});
 async function preview(v){const r=await api('voice_preview',[v||'Kore']);if(!r||r.error){toast(E((r&&r.error)||'Preview fail'),'i',9000);return;}
