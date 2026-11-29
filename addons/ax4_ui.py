@@ -245,13 +245,31 @@ function toast(h,cls,ms){const t=document.createElement('div');t.className='toas
 /* ---------- formatter (replaces old formatText) ---------- */
 window.AXFMT=function(t){t=String(t==null?'':t);const bl=[];
 t=t.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{bl.push(c);return '\u0001B'+(bl.length-1)+'\u0001';});
-t=E(t).replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
-t=t.replace(/(^|\n)— Workers: ([^\n]*)/,'$1<span class="wk">⚙ $2</span>');
-t=t.replace(/https?:\/\/[^\s<]+/g,function(u){
+const GR={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',nu:'ν',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',omega:'ω',Delta:'Δ',Omega:'Ω',Sigma:'Σ',propto:'∝',approx:'≈',times:'×',cdot:'·',leq:'≤',geq:'≥',neq:'≠',pm:'±',infty:'∞',rightarrow:'→',to:'→',sqrt:'√',degree:'°',ge:'≥',le:'≤',partial:'∂',nabla:'∇',sum:'Σ',int:'∫'};
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','n':'ⁿ'};
+const tex=s=>{s=s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]*)\}/g,'$1').replace(/\\([A-Za-z]+)/g,(m,k)=>GR[k]||(k==='frac'?m:k)).replace(/\^\{([^{}]*)\}/g,(m,x)=>/^[0-9+\-n]+$/.test(x)?x.replace(/./g,c=>SUP[c]):'^('+x+')').replace(/\^([0-9])/g,(m,x)=>SUP[x]).replace(/_\{([^{}]*)\}/g,(m,x)=>x.replace(/[0-9]/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c])).replace(/_([0-9])/g,(m,x)=>'₀₁₂₃₄₅₆₇₈₉'[x]);
+for(let i=0;i<3;i++)s=s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>'('+a+')/('+b+')');
+return s.replace(/[{}]/g,'').replace(/\\[,;!]/g,' ').replace(/\\\\/g,' ').trim();};
+t=t.replace(/\\\[([\s\S]*?)\\\]/g,(m,x)=>'\n$$'+tex(x)+'$$\n').replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>'\n$$'+tex(x)+'$$\n').replace(/\\\(([\s\S]*?)\\\)/g,(m,x)=>tex(x));
+const inl=s=>E(s).replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>').replace(/(^|[\s(])_([^_\s][^_\n]*?)_(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>');
+const L=t.split('\n'),o=[];let i=0;
+const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+while(i<L.length){const l=L[i];let m;
+if(/^\s*(---+|\*\*\*+|___+)\s*$/.test(l)){o.push('<hr>');i++;continue;}
+if((m=l.match(/^\s*#{1,6}\s+(.*)$/))){o.push('<div class="mh">'+inl(m[1].replace(/\*\*/g,''))+'</div>');i++;continue;}
+if(/^\s*\|.*\|\s*$/.test(l)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i+1])){const h=cells(l);i+=2;let rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){rows.push(cells(L[i]));i++;}
+o.push('<div class="tw"><table><thead><tr>'+h.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue;}
+if(/^\s*([-*•]|\d+[.)])\s+/.test(l)){const ord=/^\s*\d+[.)]/.test(l);let it=[];while(i<L.length&&/^\s*([-*•]|\d+[.)])\s+/.test(L[i])){it.push(inl(L[i].replace(/^\s*([-*•]|\d+[.)])\s+/,'')));i++;}
+o.push('<'+(ord?'ol':'ul')+' class="ml">'+it.map(x=>'<li>'+x+'</li>').join('')+'</'+(ord?'ol':'ul')+'>');continue;}
+if(/^\s*\$\$/.test(l)){o.push('<div class="mm">'+E(l.replace(/\$\$/g,'').trim())+'</div>');i++;continue;}
+if(/^\s*$/.test(l)){o.push('<div class="ms"></div>');i++;continue;}
+o.push(inl(l)+'<br>');i++;}
+t=o.join('').replace(/(<div class="ms"><\/div>){2,}/g,'<div class="ms"></div>');
+t=t.replace(/(^|<br>|>)— Workers: ([^<]*)/,'$1<span class="wk">⚙ $2</span>');
+t=t.replace(/https?:\/\/[^\s<"]+/g,function(u){
 if(u.indexOf('https://image.pollinations.ai/')===0||/\/f\?p=[^&\s]+\.(png|jpe?g)/i.test(u))return '<br><img src="'+u+'" loading="lazy"><br>';
 if(/\/f\?p=[^&\s]+\.pdf/i.test(u))return '<a href="'+u+'" target="_blank" rel="noopener">📄 Open PDF</a>';
 return '<a href="'+u+'" target="_blank" rel="noopener">▶ Open Link / Media</a>';});
-t=t.replace(/\n/g,'<br>');
 return t.replace(/\u0001B(\d+)\u0001/g,(m,i)=>'<pre><button class="cp">Copy</button><code>'+E(bl[i].replace(/\n$/,''))+'</code></pre>');};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cp');if(b){try{navigator.clipboard.writeText(b.nextElementSibling.textContent);}catch(x){}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}});
 /* ---------- status + bubble tagging ---------- */
