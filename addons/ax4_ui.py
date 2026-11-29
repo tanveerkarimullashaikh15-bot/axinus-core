@@ -330,12 +330,13 @@ function openSb(){sb.classList.add('on');ov.style.display='block';loadSess($('sq
 $('bmenu').onclick=openSb;$('sbx').onclick=closeSb;ov.onclick=closeSb;
 function tfmt(s){try{return new Date(s).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}catch(e){return s;}}
 async function loadSess(q){const r=await api('sess_list',[q||'']);if(!r||r.error)return;curSid=r.cur;
-$('sl').innerHTML=(r.items||[]).length?r.items.map(i=>'<div class="si'+(i.id===curSid?' on':'')+'" data-id="'+i.id+'"><div><b>'+E(i.title)+'</b><small>'+tfmt(i.updated)+' · '+i.n+' msgs</small>'+(i.snip?'<small>…'+E(i.snip)+'…</small>':'')+'</div><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete">🗑</button></div>').join(''):'<div class="emp">Koi chat nahi mili</div>';}
+$('sl').innerHTML=(r.items||[]).length?r.items.map(i=>'<div class="si'+(i.id===curSid?' on':'')+'" data-id="'+i.id+'"><div><b>'+E(i.title)+'</b><small>'+tfmt(i.updated)+' · '+i.n+' msgs</small>'+(i.snip?'<small>…'+E(i.snip)+'…</small>':'')+'</div><button data-a="copy" title="Copy chat">Copy</button><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete">🗑</button></div>').join(''):'<div class="emp">Koi chat nahi mili</div>';}
 let sqt=null;$('sq').oninput=()=>{clearTimeout(sqt);sqt=setTimeout(()=>loadSess($('sq').value),250);};
 function showMsgs(ms){const L=$('lg');L.innerHTML='';(ms||[]).forEach(m=>{const d=document.createElement('div');d.className=m.role==='user'?'u':'a';d.innerHTML='<b>'+(m.role==='user'?'ME':'Axinus')+' · '+tfmt(m.ts)+'</b>'+window.AXFMT(m.content);L.appendChild(d);});L.scrollTop=1e9;}
 async function openSess(id){const r=await api('sess_open',[id]);if(r&&!r.error){curSid=r.id;showMsgs(r.messages);}}
 $('sl').onclick=async e=>{const row=e.target.closest('.si');if(!row)return;const id=row.dataset.id,b=e.target.closest('button');
 if(b&&b.dataset.a==='ren'){const t=prompt('New name?',row.querySelector('b').textContent);if(t){await api('sess_rename',[id,t]);loadSess($('sq').value);}return;}
+if(b&&b.dataset.a==='copy'){const r=await api('sess_text',[id]);const tx=(r&&r.text)||'';if(!tx){toast('Chat empty hai','i');return;}try{await navigator.clipboard.writeText(tx);}catch(x){const a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(y){}a.remove();}toast('Full chat copied ('+tx.length+' chars)','i');return;}
 if(b&&b.dataset.a==='del'){if(confirm('Ye chat delete karni hai?')){await api('sess_delete',[id]);if(id===curSid)$('lg').innerHTML='';loadSess($('sq').value);}return;}
 await openSess(id);closeSb();};
 $('snew').onclick=async()=>{await api('sess_new');$('lg').innerHTML='';curSid=null;closeSb();};

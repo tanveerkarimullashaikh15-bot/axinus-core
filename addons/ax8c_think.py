@@ -27,7 +27,9 @@ _ax_orig_brain = brain_loop
 def brain_loop(task):
     if fresh_ok(task):
         try: return research_answer(task)
-        except Exception as e: print("[research] fallback:", str(e)[:120])
+        except Exception as e:
+            print("[research] fallback:", str(e)[:200]); _ax_note = "\n\n(research route failed: " + str(e)[:100] + ")"
+            return str(_ax_orig_brain(task)) + _ax_note
     elif think_ok(task):
         try:
             hist = [h for h in HISTORY[-6:] if h.get("role") in ("user", "assistant") and isinstance(h.get("content"), str)]
@@ -56,3 +58,14 @@ def nvidia_check():
     return "\n".join(out)
 try: reg_tool(nvidia_check, "Check which NVIDIA free models work (say 'nvidia check')", "utils"); _GRP.append((r"nvidia[ _]?check", ["nvidia_check"]))
 except Exception as e: print("[think] reg", e)
+
+def sess_text(sid=None):
+    """Full chat as plain text (user + AXINUS) for the Copy chat button; does not switch the current chat."""
+    d = jr(_sp(sid or CUR["sid"]), None)
+    if not d: return J({"text": ""})
+    out = [(d.get("title") or "Chat")]
+    for m in d.get("messages", []):
+        out.append(("Me: " if m.get("role") == "user" else "AXINUS: ") + re.sub(r"\n— Workers:[^\n]*", "", str(m.get("content", ""))).strip())
+    return J({"text": "\n\n".join(out)})
+try: ADDON_API["sess_text"] = sess_text; API["sess_text"] = sess_text
+except Exception as e: print("[sess_text]", e)
