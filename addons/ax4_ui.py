@@ -203,7 +203,8 @@ body[data-m=think] .eq i{animation-play-state:running;animation-duration:.45s;op
 <div class="tf"><input id="tt" placeholder="New task..." autocomplete="off"><input id="tw" type="datetime-local"><button class="btn pri" id="tbtn">Add</button></div>
 <button class="lnk" id="th">Show history</button></section>
 
-<section class="pn" id="pInbox"><div class="hd">MESSAGES FOR SIR</div><div id="ibl"><div class="emp">Loading...</div></div></section>
+<section class="pn" id="pInbox"><div class="hd">MESSAGES FOR SIR</div><div class="fl" id="arbox" style="display:none"><label><input type="checkbox" id="aron"> Auto-reply to missed calls (SMS)</label><textarea id="art" class="fi2" rows="3" style="width:100%;margin-top:6px" placeholder="Reply text (leave empty for default)"></textarea><button class="btn" id="arsave" style="margin-top:6px">Save</button><small style="display:block;margin-top:4px;color:var(--mut)">Sends one SMS per caller (max once per 6 hours). Their reply is saved here.</small></div>
+<div id="ibl"><div class="emp">Loading...</div></div></section>
 <section class="pn" id="pPdf"><div class="hd">PDF STUDIO</div>
 <div class="fl"><label>TOPIC / KYA LIKHNA HAI</label><textarea id="pdt" class="fi2" rows="3" style="width:100%;resize:vertical" placeholder="Jaise: Thevenin theorem ke notes, ya Q3 sales report..."></textarea></div>
 <div class="fl"><label>THEME</label><select id="pdth" class="fi2" style="width:100%"><option>modern</option><option>classic</option><option>dark</option><option>minimal</option><option>academic</option></select></div>
