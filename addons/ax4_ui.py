@@ -203,6 +203,7 @@ body[data-m=think] .eq i{animation-play-state:running;animation-duration:.45s;op
 <div class="tf"><input id="tt" placeholder="New task..." autocomplete="off"><input id="tw" type="datetime-local"><button class="btn pri" id="tbtn">Add</button></div>
 <button class="lnk" id="th">Show history</button></section>
 
+<section class="pn" id="pInbox"><div class="hd">MESSAGES FOR SIR</div><div id="ibl"><div class="emp">Loading...</div></div></section>
 <section class="pn" id="pPdf"><div class="hd">PDF STUDIO</div>
 <div class="fl"><label>TOPIC / KYA LIKHNA HAI</label><textarea id="pdt" class="fi2" rows="3" style="width:100%;resize:vertical" placeholder="Jaise: Thevenin theorem ke notes, ya Q3 sales report..."></textarea></div>
 <div class="fl"><label>THEME</label><select id="pdth" class="fi2" style="width:100%"><option>modern</option><option>classic</option><option>dark</option><option>minimal</option><option>academic</option></select></div>
