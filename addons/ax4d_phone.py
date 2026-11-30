@@ -3,8 +3,8 @@ import re, json, time, uuid, threading
 PHONE = globals().get("PHONE") or {"q": [], "stop": False, "cur": None}
 PH_SYS = """You control an Android phone for the user. You get GOAL, RECENT steps and SCREEN (JSON: pkg + items[i=index,t=text,c=clickable,e=editable,s=scrollable]).
 Reply with EXACTLY ONE JSON object, nothing else:
-{"a":"open","app":"app name"} | {"a":"click","i":N} | {"a":"type","i":N,"t":"text","submit":true|false} | {"a":"scroll","d":"down"|"up"} | {"a":"back"} | {"a":"home"} | {"a":"wait"} | {"a":"done","msg":"short result for the user"} | {"a":"fail","msg":"why"}
-Rules: to search inside an app: click the search icon/box first, then on the next screen type into the editable item with submit:true. use ONLY indexes present in SCREEN. One step at a time. If the app is not open, use open first. Never repeat the same failing action more than twice - try another way or fail. After typing a message, do not press send/pay/buy/delete/transfer: finish with done and tell the user to tap it. Never enter passwords, OTP or UPI PIN. Finish with done as soon as the goal is achieved. Keep msg short, in Hinglish."""
+{"a":"open","app":"app name"} | {"a":"click","i":N} | {"a":"tap","x":X,"y":Y} | {"a":"type","i":N,"t":"text","submit":true|false} | {"a":"scroll","d":"down"|"up"} | {"a":"back"} | {"a":"home"} | {"a":"wait"} | {"a":"done","msg":"short result for the user"} | {"a":"fail","msg":"why"}
+Rules: items may carry x,y (0-1000 centre of the item): if the wanted item is visible but click by index fails or it has no text, use tap with its x,y. For "2nd/3rd folder/item/row" count the matching items in SCREEN order. If the wanted item is not in SCREEN, scroll once or twice before failing. To search inside an app: click the search icon/box first, then on the next screen type into the editable item with submit:true. use ONLY indexes present in SCREEN. One step at a time. If the app is not open, use open first. Never repeat the same failing action more than twice - try another way or fail. After typing a message, do not press send/pay/buy/delete/transfer: finish with done and tell the user to tap it. Never enter passwords, OTP or UPI PIN. Finish with done as soon as the goal is achieved. Keep msg short, in Hinglish."""
 import threading
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 WN["phone"] = "PHONE AGENT"
@@ -18,10 +18,10 @@ def phone_step(goal, screen, hist):
     if PHONE["stop"]: return J({"a": "fail", "msg": "Sir, phone control rok diya."})
     with Stage("phone", "Phone step", PH.get("last", "phone")) as st:
         try:
-            raw = _ph_llm("GOAL: " + str(goal)[:300] + "\nRECENT:\n" + str(hist)[-900:] + "\nSCREEN:\n" + str(screen)[:7000])
+            raw = _ph_llm("GOAL: " + str(goal)[:300] + "\nRECENT:\n" + str(hist)[-900:] + "\nSCREEN:\n" + str(screen)[:9500])
             m = re.search(r"\{.*\}", raw, re.S)
             a = json.loads(m.group(0)) if m else None
-            if not isinstance(a, dict) or a.get("a") not in ("open", "click", "type", "scroll", "back", "home", "wait", "done", "fail"): raise ValueError("bad action: " + raw[:80])
+            if not isinstance(a, dict) or a.get("a") not in ("open", "click", "tap", "type", "scroll", "back", "home", "wait", "done", "fail"): raise ValueError("bad action: " + raw[:80])
             return J(a)
         except Exception as e:
             st.fail = True

@@ -96,7 +96,14 @@ def screen_look(question: str = "Screen par kya dikh raha hai? Short me batao.")
     """Take a screenshot of the user's phone and answer a question about what is on screen."""
     with Stage("eyes", "Screen dekh raha hoon", "screenshot") as st:
         b, res = _shot()
-        if b is None: st.fail = True; return "Error: " + res.replace("Not completed: ", "")
+        if b is None:
+            r2 = _submit("Read the screen text", {"k": "read_screen"}); d2 = PHONE.get("lastdata", "")
+            if d2 and r2.startswith("Done"):
+                try:
+                    t, used = llm("fast", "You describe an Android screen from its accessibility item list (JSON: pkg, items with t=text, c=clickable). Answer the question in short Hinglish. Never output passwords/OTP.", "Question: " + str(question) + "\nSCREEN: " + d2[:8000], mt=400)
+                    st.model = used; return t + "\n[Screenshot nahi mila (" + res.replace("Not completed: ", "")[:60] + "), screen text se jawab diya]"
+                except Exception: pass
+            st.fail = True; return "Error: " + res.replace("Not completed: ", "")
         try:
             t, used = vision(b, "Ye Android phone ka screenshot hai. Sawal: " + str(question) + "\nHinglish me chhota jawab do. Jo dikh raha hai wahi batao. Password/OTP/card numbers ho to unhe mat likho.")
             st.model = used; return t + "\n[Model: %s]" % used
