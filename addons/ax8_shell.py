@@ -114,7 +114,7 @@ body.hasmsg #pChats #sl .si{background:none}
 
 .inp{position:relative!important;bottom:auto!important;top:auto!important;left:auto!important;right:auto!important;margin:0 auto!important;transform:none!important;flex:none}
 #pChat{height:auto}
-#pChat #lg{max-height:none!important;min-height:0!important}
+#pChat #lg{max-height:none!important;min-height:0!important}#pChat #lg{gap:7px!important;font:15.5px/1.5 var(--serif)!important}#pChat #lg>.u{padding:7px 13px!important;font:15px/1.4 var(--sans)!important;border-radius:16px!important;margin:8px 0 2px!important}#pChat #lg>.a,#pChat #lg>.r{margin:0!important}#pChat #lg .ms{height:.28em}#pChat #lg .mh{font-size:1em;margin:.55em 0 .15em}#pChat #lg .ml{margin:.15em 0 .15em 1.15em}#pChat #lg .ml li{margin:.04em 0}#pChat #lg .tbr{margin:0!important;padding:0!important}#lg img{max-width:100%;border-radius:12px;margin:6px 0 2px;display:block}#lg .rn{margin:4px 0;font:500 13px var(--sans);color:var(--mut)}#lg .rn summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px}#lg .rn summary::-webkit-details-marker{display:none}#lg .rn summary:before{content:">_";font:600 12px ui-monospace,monospace}#lg .rn summary:after{content:"\203A";font-size:16px}#lg .rn[open] summary:after{content:"\2304"}#lg .rn>div{padding:3px 0 0 24px;font:12px/1.5 ui-monospace,Menlo,monospace}
 
 #wcab{flex:none;width:calc(100% - 24px);max-width:736px;margin:4px auto 6px;padding:8px 8px 8px;border:1px solid #232323;border-radius:12px;background:#0a0a0a}
 .wch{display:flex;align-items:center;gap:8px;min-height:22px;font:500 14px var(--sans);color:#ececec;position:relative;padding-left:8px}

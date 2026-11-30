@@ -3,7 +3,7 @@
 import re as _re_t
 _AXPRIV = _re_t.compile(r"(?i)(whatsapp|youtube|yt\b|gmail|e-?mail|mail\b|contact|sms|message|msg|call\b|phone|dial|note|task|remind|alarm|calendar|location|password|otp|pin\b|bank|upi|payment|paytm|account|address|aadhaar|pan\b|my (file|image|photo|pdf|drive|memory)|upload|drive|screen|camera|apk|app\b|open |play |send |delete|install|volume|brightness|wifi|bluetooth|\bmera\b|\bmeri\b|\bmere\b|\bmujhe\b.*(bhej|call|dikha))")
 _AXTHINK = _re_t.compile(r"(?i)(explain|why\b|kyun|kyu\b|samjha|compare|difference|vs\b|analy[sz]e|reason|brainstorm|plan\b|strategy|solve|prove|derive|calculate|math|logic|puzzle|pros and cons|advantage|how (does|do|to|can)|kaise|what is|kya hai|should i|suggest|idea|essay|summar|code review|algorithm|debug|architecture|design)")
-_AXFMT = "\nANSWER STYLE: start with the direct answer in one or two lines; then short headed sections; use a table only for comparisons (short cells, no HTML); end with a one-line bottom line or next step. Be honest about uncertainty: say 'not confirmed' instead of guessing. NEVER invent model names, versions, dates, prices or benchmark numbers."
+_AXFMT = "\nANSWER STYLE: start with the direct answer in one or two lines; then short headed sections; use a table only for comparisons (short cells, no HTML); end with a one-line bottom line or next step. Be honest about uncertainty: say 'not confirmed' instead of guessing. NEVER invent model names, versions, dates, prices or benchmark numbers. VISUALS: where it fits (explanations, science, places, animals, devices, comparisons; not commands or short chat) you may use ONE fitting emoji in the first line and, only when a real photo would genuinely help, put exactly one line [[img: precise Wikimedia search term]] right after the first paragraph. Never use emoji in errors or confirmations."
 _AXTSYS = "You are AXINUS, a calm, precise assistant (Jarvis-like; address the user as 'Sir'; reply in the user's language, Hinglish if they use it). Answer directly and correctly; short for simple questions, structured and detailed only when the question needs it. Reason carefully; if unsure, say so. Never invent facts."
 def _ax_hist_private():
     try: return any(_AXPRIV.search(str(h.get("content", ""))) for h in HISTORY[-4:])
@@ -19,7 +19,19 @@ def research_answer(task):
     m, _u = chat("think", [{"role": "system", "content": sysm}, {"role": "user", "content": str(task)}], None, 2200, 40, False)
     t = (m.content or "").strip()
     if not t: raise RuntimeError("empty")
+    t = _ax_imgs(t)
     return t + "\n\n---\n**Sources**\n" + "\n".join("%d. %s - %s" % (x["n"], x["title"].replace("*", "")[:80], x["url"]) for x in srcs)
+def _ax_imgs(t):
+    """Replace [[img: term]] by a real Wikimedia photo (free licence) served from Drive; drop token on failure."""
+    def one(m):
+        try:
+            r = wiki_photo(m.group(1).strip()[:80], WORK_DIR)
+            if not r: return ""
+            import shutil; d = ROOT_DIR + "/Chat_Images"; os.makedirs(d, exist_ok=True)
+            dst = d + "/" + re.sub(r"[^a-z0-9]+", "_", m.group(1).lower())[:40] + os.path.splitext(r[0])[1]; shutil.copy(r[0], dst)
+            return "\n" + file_link(dst) + "\n*" + str(r[1])[:120].replace("*", "") + "*\n"
+        except Exception as e: print("[img]", str(e)[:100]); return ""
+    return re.sub(r"\[\[img:\s*([^\]]{3,90})\]\]", one, t)
 def think_ok(task):
     t = str(task)
     return bool(NVK) and 12 < len(t) < 3000 and not _AXPRIV.search(t) and bool(_AXTHINK.search(t) or len(t) > 140) and not _ax_hist_private()
@@ -38,7 +50,7 @@ def brain_loop(task):
             if t and len(t.strip()) > 2:
                 try: JOB["ntools"] = 0
                 except Exception: pass
-                return t.strip()
+                return _ax_imgs(t.strip())
         except Exception as e: print("[think] fallback:", str(e)[:120])
     return _ax_orig_brain(task)
 

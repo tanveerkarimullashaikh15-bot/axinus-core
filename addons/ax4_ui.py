@@ -255,6 +255,7 @@ const inl=s=>E(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/`([^`\n]+)`/g,'<
 const L=t.split('\n'),o=[];let i=0;
 const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
 while(i<L.length){const l=L[i];let m;
+if((m=l.match(/^\s*— Workers: (.*)$/))){const w=m[1].split(/,\s*(?=[A-Z])/).filter(Boolean);o.push('<details class="rn"><summary>Ran '+w.length+(w.length===1?' step':' steps')+'</summary><div>'+w.map(x=>'<div>'+E(x)+'</div>').join('')+'</div></details>');i++;continue;}
 if(/^\s*(---+|\*\*\*+|___+)\s*$/.test(l)){o.push('<hr>');i++;continue;}
 if((m=l.match(/^\s*#{1,6}\s+(.*)$/))){o.push('<div class="mh">'+inl(m[1].replace(/\*\*/g,''))+'</div>');i++;continue;}
 if(/^\s*\|.*\|\s*$/.test(l)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i+1])){const h=cells(l);i+=2;let rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){rows.push(cells(L[i]));i++;}
@@ -265,7 +266,7 @@ if(/^\s*\$\$/.test(l)){o.push('<div class="mm">'+E(l.replace(/\$\$/g,'').trim())
 if(/^\s*$/.test(l)){o.push('<div class="ms"></div>');i++;continue;}
 o.push(inl(l)+'<br>');i++;}
 t=o.join('').replace(/(<div class="ms"><\/div>){2,}/g,'<div class="ms"></div>');
-t=t.replace(/(^|<br>|>)— Workers: ([^<]*)/,'$1<span class="wk">⚙ $2</span>');
+
 t=t.replace(/https?:\/\/[^\s<"]+/g,function(u){
 if(u.indexOf('https://image.pollinations.ai/')===0||/\/f\?p=[^&\s]+\.(png|jpe?g)/i.test(u))return '<br><img src="'+u+'" loading="lazy"><br>';
 if(/\/f\?p=[^&\s]+\.pdf/i.test(u))return '<a href="'+u+'" target="_blank" rel="noopener">📄 Open PDF</a>';
