@@ -14,7 +14,7 @@ import cohere
 
 drive.mount('/content/drive')
 
-DRIVE_ROOT = "/content/drive/MyDrive"
+DRIVE_ROOT = os.environ.get("AX_DATA", "/content/drive/MyDrive")
 ROOT_DIR = DRIVE_ROOT + "/AXINUS_SYSTEM"
 MEM_DIR = ROOT_DIR + "/memory"
 NOTES_DIR = ROOT_DIR + "/notes"
@@ -106,7 +106,7 @@ def slug(x):
 
 def safe_path(p):
     rp = os.path.realpath(str(p).strip())
-    if rp.startswith("/content/drive/"):
+    if rp.startswith("/content/drive/") or rp.startswith(os.path.realpath(DRIVE_ROOT) + "/"):
         return rp
     return None
 

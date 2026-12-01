@@ -8,7 +8,7 @@ def _x(f):
     try: exec(compile(open(f).read(), f, "exec"), globals())
     except Exception:
         print("FAILED:", f); traceback.print_exc()
-for f in ("c2_keys", "c3_tools", "c4_brain", "c5_page"):
+for f in ("c1_shim", "c2_keys", "c3_tools", "c4_brain", "c5_page"):
     _x(R + "/core/" + f + ".py")
     if f == "c2_keys" and "sec" not in globals():
         print("❌ c2_keys fail hua - upar ka pehla error dekho (pip packages / Colab Secrets). Boot ruk gaya."); raise SystemExit
