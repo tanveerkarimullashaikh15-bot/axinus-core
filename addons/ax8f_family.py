@@ -25,13 +25,23 @@ def fam_setup(mid=""):
 def fam_remove(mid=""):
     _f_save(_FM, [m for m in _f_load(_FM, []) if m["id"] != mid])
     T = _f_load(_FT, {}); T.pop(mid, None); _f_save(_FT, T); return J({"ok": True})
+_FH = _FD + "/home.json"
+def fam_sethome(lat=0, lon=0, name="Home"):
+    _f_save(_FH, {"lat": float(lat), "lon": float(lon), "name": str(name)[:20] or "Home"}); return J({"ok": True})
+def _f_status(l, age):
+    if not l: return "no data yet"
+    if age > 900: return "offline / phone not sending"
+    H = _f_load(_FH, None)
+    if H and _f_dist((l["lat"], l["lon"]), (H["lat"], H["lon"])) < 150: return "At " + H.get("name", "Home").lower()
+    return "Moving %.0f km/h" % (l["spd"] * 3.6) if l["spd"] > 1.5 else "Stopped"
 def fam_state():
     out = []
     for m in _f_load(_FM, []):
         d = {k: m[k] for k in ("id", "name", "emoji", "color")}; d["last"] = m.get("last")
         if d["last"]: d["age"] = int(_ft.time() - d["last"]["ts"])
+        d["status"] = _f_status(d["last"], d.get("age", 0))
         out.append(d)
-    return J({"members": out})
+    return J({"members": out, "home": _f_load(_FH, None)})
 def fam_trail(mid="", hours=24):
     cut = _ft.time() - float(hours) * 3600
     return J({"pts": [p for p in _f_load(_FT, {}).get(mid, []) if p[2] >= cut]})
@@ -80,6 +90,6 @@ try:
 except Exception as e: print("[family] reg", e)
 try: _AXPRIV  # keep family queries off third-party models
 except NameError: pass
-for _k_, _v_ in dict(fam_add=fam_add, fam_setup=fam_setup, fam_remove=fam_remove, fam_state=fam_state, fam_trail=fam_trail).items():
+for _k_, _v_ in dict(fam_add=fam_add, fam_setup=fam_setup, fam_remove=fam_remove, fam_sethome=fam_sethome, fam_state=fam_state, fam_trail=fam_trail).items():
     ADDON_API[_k_] = _v_; API[_k_] = _v_
 print("✅ ax8f family OK")
