@@ -19,7 +19,7 @@ header.top,#bsearch,.bot,#sb,#ov,#pTown,#pAct,#pSet,#pMedia{display:none!importa
 #pOrb{display:block!important;position:fixed!important;left:-9999px;top:0;width:340px;visibility:hidden;pointer-events:none}
 .app{position:relative;z-index:1}#pMap,#pMap .leaflet-container{isolation:isolate;position:relative;z-index:0}.leaflet-pane,.leaflet-control{z-index:auto!important}.leaflet-top,.leaflet-bottom{z-index:2!important}
 .pn{display:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-body[data-pg=code] #pCode,body[data-pg=projects] #pProj,body[data-pg=studio] #pArt,body[data-pg=access] #pAcc,body[data-pg=chats] #pChats,body[data-pg=settings] #pStg,body[data-pg=tasks] #pTasks,body[data-pg=pdf] #pPdf,body[data-pg=inbox] #pInbox,body[data-pg=news] #pNews,body[data-pg=map] #pMap{display:block!important}
+body[data-pg=code] #pCode,body[data-pg=projects] #pProj,body[data-pg=studio] #pArt,body[data-pg=access] #pAcc,body[data-pg=chats] #pChats,body[data-pg=settings] #pStg,body[data-pg=tasks] #pTasks,body[data-pg=pdf] #pPdf,body[data-pg=inbox] #pInbox,body[data-pg=family] #pFam,body[data-pg=news] #pNews,body[data-pg=map] #pMap{display:block!important}
 body[data-pg=chat] #pChat,body:not([data-pg]) #pChat{display:flex!important}
 .app{display:block!important;max-width:760px;margin:0 auto;padding:70px 16px 48px}
 body[data-pg=chat] .app,body:not([data-pg]) .app{padding:0;max-width:none}
@@ -131,7 +131,7 @@ body.hasmsg #pChats #sl .si{background:none}
 SH_HTML = ('<div id="nov"></div><aside id="nsb"><div class="nh"><b>AXINUS</b><button id="nsrch" title="Search">' + _i("search") + '</button></div>'
   + "".join('<button class="ni" data-go="%s">%s<span>%s</span></button>' % (k, _i(ic), n) for k, ic, n in [("projects", "proj", "Projects"), ("code", "code", "Code"), ("studio", "art", "Artifacts")])
   + '<div class="nsep"></div>'
-  + "".join('<button class="ni" data-go="%s">%s<span>%s</span></button>' % (k, _i(ic), n) for k, ic, n in [("news", "news", "India News"), ("map", "map", "Maps"), ("tasks", "task", "Tasks"), ("pdf", "pdf", "PDF Studio"), ("inbox", "chat", "Messages")])
+  + "".join('<button class="ni" data-go="%s">%s<span>%s</span></button>' % (k, _i(ic), n) for k, ic, n in [("news", "news", "India News"), ("map", "map", "Maps"), ("tasks", "task", "Tasks"), ("pdf", "pdf", "PDF Studio"), ("inbox", "chat", "Messages"), ("family", "map", "Family")])
   + '<div class="nsep"></div><div class="nlb">Recents</div><div id="nrc"></div><button class="ni nva" id="nva">View all' + _i("chev") + '</button><div class="nfl"></div>'
   + '<div class="nbot"><button class="cbtn" data-go="settings" title="Settings">' + _i("set") + '</button><button class="pill2" id="nnew">' + _i("plus") + 'New chat</button></div></aside>'
   + '<div id="ntop"><button id="nhb" title="Menu">' + _i("menu") + '</button><div id="ntt"></div><button id="ncomp" title="New chat">' + _i("compose") + '</button></div>'
@@ -163,7 +163,7 @@ const $=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"
 const api=async(n,a)=>{try{const r=await fetch('/api/'+n,{method:'POST',headers:{'Content-Type':'application/json','X-Pin':localStorage.getItem('pin')||''},body:JSON.stringify({args:a||[]})});if(r.status===401)return{error:'Wrong PIN'};return await r.json();}catch(e){return{error:String(e)};}};
 const B=document.body,ls=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(e){return d;}},ss=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const SV=k=>'<svg class="ix" viewBox="0 0 24 24">'+(window.__IC[k]||'')+'</svg>';
-const TT={chat:'',chats:'All chats',code:'Code',projects:'Projects',studio:'Artifacts',news:'India News',map:'Maps',tasks:'Tasks',pdf:'PDF Studio',inbox:'Messages',settings:'Settings',access:'Phone control'},LEG={tasks:'tasks',pdf:'pdf',news:'news',map:'news'};
+const TT={chat:'',chats:'All chats',code:'Code',projects:'Projects',studio:'Artifacts',news:'India News',map:'Maps',tasks:'Tasks',pdf:'PDF Studio',inbox:'Messages',family:'Family',settings:'Settings',access:'Phone control'},LEG={tasks:'tasks',pdf:'pdf',news:'news',map:'news'};
 let CS={proj:'scratch',file:'',prev:null},AV=null,EDIT=null,CT='';
 function toast2(m){const t=$('toasts');if(!t)return;const d=document.createElement('div');d.className='toast';d.textContent=m;t.appendChild(d);setTimeout(()=>d.remove(),3500);}
 function ask(title,ph,val){return new Promise(res=>{$('dlg').innerHTML='<h3>'+E(title)+'</h3><input id="dlgi" class="fi3" placeholder="'+E(ph||'')+'" value="'+E(val||'')+'"><div class="row3" style="margin-top:14px;justify-content:flex-end"><button class="btn3" id="dlgn">Cancel</button><button class="btn3 p" id="dlgy">OK</button></div>';$('dlgw').classList.add('on');setTimeout(()=>$('dlgi').focus(),50);const f=v=>{$('dlgw').classList.remove('on');res(v);};$('dlgy').onclick=()=>f($('dlgi').value.trim());$('dlgn').onclick=()=>f(null);$('dlgi').onkeydown=e=>{if(e.key==='Enter')f($('dlgi').value.trim());};});}
@@ -175,9 +175,22 @@ function greet(){const h=new Date().getHours(),g=h<5?'Good evening':h<12?'Good m
 /* navigation */
 function go(k){if(!TT.hasOwnProperty(k))k='chat';closeVoice(true);B.dataset.pg=k;ss('axpg',k);const b=document.querySelector('#bnav button[data-t="'+(LEG[k]||'home')+'"]');if(b)b.click();B.dataset.pg=k;
 document.querySelectorAll('#nsb .ni[data-go]').forEach(x=>x.classList.toggle('on',x.dataset.go===k));$('ntt').textContent=k==='chat'?CT:TT[k];openSb(false);shSheet(false);window.scrollTo(0,0);
-if(k==='inbox')inboxLoad();if(k==='code')codeInit();if(k==='projects')projLoad();if(k==='studio')artLoad();if(k==='access')accLoad();if(k==='settings')stgBuild();if(k==='chats')api('sess_list',['']).then(()=>$('sq').dispatchEvent(new Event('input')));greet();setTimeout(()=>window.dispatchEvent(new Event('resize')),120);}
+if(k==='inbox')inboxLoad();if(k==='family')famLoad();if(k==='code')codeInit();if(k==='projects')projLoad();if(k==='studio')artLoad();if(k==='access')accLoad();if(k==='settings')stgBuild();if(k==='chats')api('sess_list',['']).then(()=>$('sq').dispatchEvent(new Event('input')));greet();setTimeout(()=>window.dispatchEvent(new Event('resize')),120);}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);});
 try{if(window.AXAND&&AXAND.setAutoReply){$('arbox').style.display='block';$('aron').checked=AXAND.autoReplyOn();try{$('art').value=localStorage.getItem('arText')||'';}catch(e){}$('arsave').onclick=()=>{const tx=$('art').value.trim();try{localStorage.setItem('arText',tx);}catch(e){}AXAND.setAutoReply($('aron').checked,tx);toast2('Saved');};}}catch(e){}
+
+let FM=null,FL={},FT=null;
+function famInit(){if(FM||!window.L)return;FM=L.map('fmap').setView([20.6,78.9],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(FM);}
+async function famLoad(){famInit();if(!FM)return;setTimeout(()=>FM.invalidateSize(),150);const r=await api('fam_state');const M=(r&&r.members)||[];let b=[],h='';
+for(const m of M){const l=m.last;if(FL[m.id]){FL[m.id].forEach(x=>FM.removeLayer(x));}FL[m.id]=[];
+h+='<div class="row"><b style="color:'+E(m.color)+'">'+E(m.emoji)+' '+E(m.name)+'</b><small style="flex:1"> '+(l?(m.age<90?'live':Math.round(m.age/60)+' min ago')+' · battery '+l.bat+'% · '+Math.round(l.spd*3.6)+' km/h':'no location yet')+'</small><button class="btn" data-fs="'+E(m.id)+'">Code</button><button class="btn" data-fd="'+E(m.id)+'">Remove</button></div>';
+if(!l)continue;const t=await api('fam_trail',[m.id,24]);const P=((t&&t.pts)||[]).map(p=>[p[0],p[1]]);
+if(P.length>1)FL[m.id].push(L.polyline(P,{color:m.color,weight:4,opacity:.7}).addTo(FM));
+const ic=L.divIcon({className:'',html:'<div style="background:'+m.color+';color:#fff;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px #0007;display:flex;align-items:center;justify-content:center;font-size:20px">'+E(m.emoji)+'</div>',iconSize:[38,38],iconAnchor:[19,19]});
+FL[m.id].push(L.marker([l.lat,l.lon],{icon:ic,title:m.name}).addTo(FM).bindPopup('<b>'+E(m.name)+'</b><br>'+(m.age<90?'live':Math.round(m.age/60)+' min ago')+'<br>battery '+l.bat+'%'));b.push([l.lat,l.lon]);}
+$('fml').innerHTML=h||'<div class="emp">Add a family member below.</div>';if(b.length&&!FT)FM.fitBounds(b,{padding:[50,50],maxZoom:16});FT=FT||setInterval(()=>{if(document.body.dataset.pg==='family')famLoad();},15000);$('fst').textContent=M.length+' people';}
+$('fadd').addEventListener('click',async()=>{const n=$('fnm').value.trim();if(!n)return;const r=await api('fam_add',[n,$('fem').value.trim()]);$('fsu').textContent='Setup code (enter on their phone in AXINUS app): '+(r.setup||'');$('fnm').value='';famLoad();});
+$('fml').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fs){const r=await api('fam_setup',[b.dataset.fs]);$('fsu').textContent='Setup code: '+(r.setup||'');}else if(b.dataset.fd&&confirm('Remove this person and their history?')){await api('fam_remove',[b.dataset.fd]);FT=FT;famLoad();}});
 async function inboxLoad(){const r=await api('inbox_list');const L=(r&&r.items)||[];$('ibl').innerHTML=L.length?L.map(m=>'<div class="row ib'+(m.read?'':' un')+'" data-id="'+E(m.id)+'" data-r="'+(m.read?1:0)+'"><div style="flex:1;min-width:0"><b>'+E(m.name||m.caller)+'</b><small> '+E(m.ts)+' · '+E(m.src)+'</small><div style="margin-top:3px;white-space:pre-wrap">'+E(m.text)+'</div></div><button class="btn" data-a="rd">'+(m.read?'Unread':'Read')+'</button><button class="btn" data-a="dl">Delete</button></div>').join(''):'<div class="emp">No messages yet. When someone leaves a message for you it appears here.</div>';}
 $('ibl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('.ib');if(!row)return;if(b.dataset.a==='dl')await api('inbox_del',[row.dataset.id]);else await api('inbox_mark',[row.dataset.id,row.dataset.r!=='1']);inboxLoad();});
 
