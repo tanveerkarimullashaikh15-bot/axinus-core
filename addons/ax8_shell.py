@@ -185,7 +185,7 @@ async function famLoad(){famInit();if(!FM)return;setTimeout(()=>FM.invalidateSiz
 for(const m of M){const l=m.last;if(FL[m.id]){FL[m.id].forEach(x=>FM.removeLayer(x));}FL[m.id]=[];
 h+='<div class="row"><b style="color:'+E(m.color)+'">'+E(m.emoji)+' '+E(m.name)+'</b><small style="flex:1"> '+(l?(m.age<90?'live':Math.round(m.age/60)+' min ago')+' · battery '+l.bat+'% · '+Math.round(l.spd*3.6)+' km/h':'no location yet')+'</small><button class="btn" data-fs="'+E(m.id)+'">Code</button><button class="btn" data-fd="'+E(m.id)+'">Remove</button></div>';
 if(!l)continue;const t=await api('fam_trail',[m.id,24]);const P=((t&&t.pts)||[]).map(p=>[p[0],p[1]]);
-if(P.length>1)FL[m.id].push(L.polyline(P,{color:m.color,weight:4,opacity:.7}).addTo(FM));
+if(l.acc>30)FL[m.id].push(L.circle([l.lat,l.lon],{radius:l.acc,color:m.color,weight:1,fillOpacity:.1}).addTo(FM));if(P.length>1)FL[m.id].push(L.polyline(P,{color:m.color,weight:4,opacity:.7}).addTo(FM));
 const ic=L.divIcon({className:'',html:'<div style="background:'+m.color+';color:#fff;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px #0007;display:flex;align-items:center;justify-content:center;font-size:20px">'+E(m.emoji)+'</div>',iconSize:[38,38],iconAnchor:[19,19]});
 FL[m.id].push(L.marker([l.lat,l.lon],{icon:ic,title:m.name}).addTo(FM).bindPopup('<b>'+E(m.name)+'</b><br>'+(m.age<90?'live':Math.round(m.age/60)+' min ago')+'<br>battery '+l.bat+'%'));b.push([l.lat,l.lon]);}
 $('fml').innerHTML=h||'<div class="emp">Add a family member below.</div>';if(b.length&&!FT)FM.fitBounds(b,{padding:[50,50],maxZoom:16});FT=FT||setInterval(()=>{if(document.body.dataset.pg==='family')famLoad();},15000);$('fst').textContent=M.length+' people';}
