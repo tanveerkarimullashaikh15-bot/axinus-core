@@ -34,8 +34,10 @@ def _submit(goal, recipe=None):
     if ld and ld[0] == key and time.time() - ld[1] < 20 and recipe and recipe.get("k") in ("open_app", "youtube_search", "web_search"): return ld[2] + " (ye abhi hua hai, dobara nahi chalaya)"
     c = PHONE.get("cur")
     if c and not c["ev"].is_set():
+        if c.get("key") != key and time.time() - c.get("t0", time.time()) < 100:
+            return "Not completed: phone abhi doosre kaam me busy hai (" + str(c.get("goal", ""))[:60] + "). Wo khatam hone do ya 'stop' bolo, phir ye karunga."
         c["ev"].wait(110); return c.get("res") or "Error: pehle wale kaam ka result nahi aaya."
-    it = {"id": uuid.uuid4().hex[:6], "goal": goal[:300], "recipe": recipe, "ev": threading.Event(), "res": "", "key": key}
+    it = {"id": uuid.uuid4().hex[:6], "t0": time.time(), "goal": goal[:300], "recipe": recipe, "ev": threading.Event(), "res": "", "key": key}
     PHONE["stop"] = False; PHONE["items"][it["id"]] = it; PHONE["cur"] = it; PHONE["q"].append(it)
     PHONE["lastdata"] = ""
     if not it["ev"].wait(110): it["ev"].set(); PHONE["q"][:] = [x for x in PHONE["q"] if x is not it]; it["res"] = "Error: phone agent ne 110 second me jawab nahi diya. Kaam poora hua ya nahi, pakka nahi."
