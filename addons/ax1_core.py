@@ -237,6 +237,9 @@ def footer():
 
 CUR_TASK = globals().get("CUR_TASK") or [""]
 def ask(task):
+    task = str(task if task is not None else "").strip()
+    if not task: return "Sir, kuch likha nahi mila. Dobara bolein."
+    if len(task) > 12000: task = task[:12000] + "\n[...input too long, trimmed to 12000 characters]"
     CUR_TASK[0] = str(task); JOB["workers"] = []; JOB["models"] = {}; TRACE.clear()
     emit("brain", "mark", "TASK RECEIVED: " + str(task)[:70])
     ok = True; final = ""; base_used = False
@@ -251,10 +254,10 @@ def ask(task):
         ok = False; base_used = True
         emit("brain", "mark", "Brain failed: " + str(e)[:80])
         final = "Brain Error: " + str(e)[:200]
-    final = str(final) + footer()
+    ans = str(final); final = ans + footer()
     emit("brain", "mark", "TASK COMPLETED" if ok else "TASK FAILED, fallback used")
     if not base_used:
-        try: remember_turn(task, final)
+        try: remember_turn(task, ans)
         except Exception: pass
     return final
 

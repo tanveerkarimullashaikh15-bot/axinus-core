@@ -46,7 +46,7 @@ def _sess_add(role, text, workers=None, via="text"):
 
 def remember_turn(task, final, workers=None):
     HISTORY.append({"role": "user", "content": str(task)[:600]})
-    HISTORY.append({"role": "assistant", "content": str(final)[:600]})
+    HISTORY.append({"role": "assistant", "content": str(final)[:1000]})
     del HISTORY[:-12]
     try: pathlib.Path(HIST_PATH).write_text(json.dumps(HISTORY, ensure_ascii=False))
     except Exception: pass
