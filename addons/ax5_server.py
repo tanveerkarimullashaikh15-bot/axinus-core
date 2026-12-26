@@ -77,6 +77,14 @@ for _ in range(45):
         break
     time.sleep(1)
 print("✅ SERVER URL:", URL)
+def _wait_up(u, tries=40):
+    """A fresh quick-tunnel hostname needs time before DNS resolves. Wait until it does, so the app never gets ERR_NAME_NOT_RESOLVED."""
+    import urllib.request, urllib.error
+    for _ in range(tries):
+        try: urllib.request.urlopen(u + "/", timeout=8); return True
+        except urllib.error.HTTPError: return True
+        except Exception: time.sleep(2)
+    return False
 try:
     import hashlib, urllib.request
     _cf = (MEM_DIR if "MEM_DIR" in globals() else os.environ.get("AX_DATA", "/content")) + "/axcode.txt"
@@ -89,6 +97,7 @@ try:
         try: open(_cf, "w").write(CODE)
         except Exception: pass
     if URL:
+        print("tunnel DNS ready:", _wait_up(URL)); time.sleep(3)
         urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + CODE, data=URL.encode(), headers={"Title": "axinus url"}), timeout=10).read()
     print("📲 APP CODE (ek baar app me daalo, phir URL auto):", CODE)
 except Exception as _e: print("auto-url publish skipped:", str(_e)[:100])
@@ -118,7 +127,7 @@ def _tun_watch():
                     time.sleep(1)
                 print("tunnel restarted:", URL)
                 try:
-                    if URL and "CODE" in globals() and CODE: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + CODE, data=URL.encode(), headers={"Title": "axinus url"}), timeout=10).read()
+                    if URL and "CODE" in globals() and CODE: _wait_up(URL); time.sleep(3); urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + CODE, data=URL.encode(), headers={"Title": "axinus url"}), timeout=10).read()
                 except Exception: pass
         except Exception: pass
 threading.Thread(target=_tun_watch, daemon=True).start()
