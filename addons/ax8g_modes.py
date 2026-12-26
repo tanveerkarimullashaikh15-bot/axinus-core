@@ -24,5 +24,13 @@ try:
     reg_tool(set_conversation_mode, "Switch conversation mode: brainstorm (discussion partner) or normal (short direct). Use when Sir says 'brainstorm mode on/off', 'normal mode'", "utils")
     _GRP.append((r"brainstorm|normal mode|discussion mode|mode (on|off|badal)", ["set_conversation_mode"]))
 except Exception as e: print("[modes] reg", e)
-ADDON_API["conv_mode"] = conv_mode; API["conv_mode"] = conv_mode
+def voice_ctx():
+    """Recent chat/voice turns, injected into a new Gemini Live session so it remembers what we were discussing."""
+    try:
+        L = ["%s: %s" % ("Sir" if h.get("role") == "user" else "AXINUS", str(h.get("content", ""))[:320].replace("\n", " ")) for h in HISTORY[-10:]]
+        return J({"text": "\n".join(L)[-2800:]})
+    except Exception as e:
+        return J({"text": "", "error": str(e)[:80]})
+for _k_, _v_ in dict(conv_mode=conv_mode, voice_ctx=voice_ctx).items():
+    ADDON_API[_k_] = _v_; API[_k_] = _v_
 print("✅ ax8g modes OK")
