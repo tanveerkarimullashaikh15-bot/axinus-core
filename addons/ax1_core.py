@@ -269,10 +269,10 @@ def ask(task):
         ok = False; base_used = True
         emit("brain", "mark", "Brain failed: " + str(e)[:80])
         final = "Brain Error: " + str(e)[:200]
-    ans = str(final); final = ans + footer()
+    ans = str(final); ft = footer(); final = ans + ft
     emit("brain", "mark", "TASK COMPLETED" if ok else "TASK FAILED, fallback used")
     if not base_used:
-        try: remember_turn(task, ans)
+        try: remember_turn(task, ans, ft)
         except Exception: pass
     return final
 

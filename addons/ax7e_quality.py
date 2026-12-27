@@ -7,14 +7,18 @@ def gather_sources(topic, request, maxn=8):
     qs = [str(topic)[:80] + " latest 2026", re.sub(r"\b(pdf|banao|exactly|pages?|modern theme|professional|diagram|photos?|chart|table)\b", " ", str(request)[:160], flags=re.I) + " statistics data", str(topic)[:80] + " overview key facts"]
     seen, out = set(), []
     key = globals().get("TAVILY_KEY")
-    for q in qs:
+    def _one(q):
         rs = []
         if key:
-            try: rs = requests.post("https://api.tavily.com/search", headers={"Authorization": "Bearer " + key}, json={"api_key": key, "query": q, "max_results": 5}, timeout=15).json().get("results", [])
+            try: rs = requests.post("https://api.tavily.com/search", headers={"Authorization": "Bearer " + key}, json={"api_key": key, "query": q, "max_results": 5}, timeout=12).json().get("results", [])
             except Exception: rs = []
         if not rs and "tavily_live_search" in globals():
             try: rs = [{"title": a.strip()[:90], "content": b.strip(), "url": c, "score": 0.1} for a, b, c in re.findall(r"([^\n:]{5,90}): (.+?) \((https?://[^\s)]+)\)", str(tavily_live_search(q)))]
             except Exception: rs = []
+        return rs
+    import concurrent.futures as _cf
+    with _cf.ThreadPoolExecutor(max_workers=max(1, len(qs))) as ex: allr = list(ex.map(_one, qs))
+    for rs in allr:
         for r in rs:
             u = r.get("url", "")
             if u and u not in seen: seen.add(u); out.append(r)

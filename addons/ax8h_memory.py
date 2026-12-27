@@ -6,7 +6,7 @@ def _ctx_turns():
     try:
         sid = CUR.get("sid")
         d = jr(_sp(sid), None) if sid else None
-        L = [m for m in (d or {}).get("messages", []) if m.get("role") in ("user", "assistant") and str(m.get("content", "")).strip()]
+        L = [dict(m, content=re.sub(r"\n— (?:Workers|Took):[^\n]*", "", str(m.get("content", "")))) for m in (d or {}).get("messages", []) if m.get("role") in ("user", "assistant") and str(m.get("content", "")).strip()]
         if L: return sid, L
     except Exception: pass
     return None, [{"role": h["role"], "content": str(h.get("content", ""))} for h in HISTORY if h.get("role") in ("user", "assistant")]

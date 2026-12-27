@@ -51,7 +51,7 @@ def remember_turn(task, final, workers=None):
     try: pathlib.Path(HIST_PATH).write_text(json.dumps(HISTORY, ensure_ascii=False))
     except Exception: pass
     try:
-        _sess_add("user", task); _sess_add("assistant", final)
+        _sess_add("user", task); _sess_add("assistant", str(final) + (workers if isinstance(workers, str) else ""))
     except Exception as e:
         print("session save fail:", str(e)[:80])
 

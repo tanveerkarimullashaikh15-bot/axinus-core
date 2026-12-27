@@ -117,6 +117,7 @@ lvShow(_last+' · '+Math.round((Date.now()-_t0)/1000)+'s'+(_n?' · step '+_n:'')
 lvShow('');
 if(!out)out='Timeout: bahut lamba kaam hai, result abhi nahi aaya, kaam chal raha ho sakta hai.';
 }catch(e){out='Tool error: '+e;}
+lvShow('');
 logLine('💡 Result',String(out));
 st('live - ready Sir!');
 return out;
