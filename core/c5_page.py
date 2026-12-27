@@ -66,10 +66,18 @@ const src=ctxIn.createMediaStreamSource(mic);
 proc=ctxIn.createScriptProcessor(2048,1,1);
 proc.onaudioprocess=e=>{
 if(!ws||ws.readyState!==1||!ready)return;
-if(srcs.length||(ctxOut&&ctxOut.currentTime<nextT+0.6))return;
 const f=e.inputBuffer.getChannelData(0);const p=new Int16Array(f.length);
-for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));p[i]=v<0?v*32768:v*32767;}
-ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(p.buffer)),mimeType:'audio/pcm;rate=16000'}}}));
+let sq=0;for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));sq+=v*v;p[i]=v<0?v*32768:v*32767;}
+const pk=JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(p.buffer)),mimeType:'audio/pcm;rate=16000'}}});
+if(srcs.length||(ctxOut&&ctxOut.currentTime<nextT+0.6)){
+let on=true,th=0.07;try{on=localStorage.getItem('axbarge')!=='off';th=+(localStorage.getItem('axbargeth')||0.07);}catch(x){}
+if(!on)return;
+const rms=Math.sqrt(sq/f.length);window.__pre=(window.__pre||[]);window.__pre.push(pk);if(window.__pre.length>4)window.__pre.shift();
+window.__hot=rms>th?(window.__hot||0)+1:0;
+if(window.__hot>=3){stopPlay();window.__pre.forEach(m=>ws.send(m));window.__pre=[];window.__hot=0;}
+return;}
+window.__pre=[];window.__hot=0;
+ws.send(pk);
 };
 src.connect(proc);proc.connect(ctxIn.destination);
 }
