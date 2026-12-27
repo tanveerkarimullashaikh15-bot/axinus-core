@@ -200,11 +200,16 @@ def chat(role, msgs, tools=None, mt=None, timeout=60, hedge=False):
         except Exception as e: last = e; cs = cands(role)
     for c in cs:
         for attempt in (0, 1):
+            t0 = time.time()
             try:
-                t0 = time.time(); m, (a, b) = _call(c, msgs, tools, role, mt, timeout); _meter(c, a, b, ms=(time.time() - t0) * 1000); R0["last"][role] = label(c); return m, label(c)
+                m, (a, b) = _call(c, msgs, tools, role, mt, timeout); _meter(c, a, b, ms=(time.time() - t0) * 1000); R0["last"][role] = label(c)
+                print("[llm] %s %s %.1fs ok" % (role, label(c), time.time() - t0)); return m, label(c)
             except Exception as e:
-                last = e; h = _classify(e); _meter(c, err=True, msg=e)
-                if h == "retry" and attempt == 0: time.sleep(1.5); continue
+                last = e; h = _classify(e); _meter(c, err=True, msg=e); el = time.time() - t0
+                slow = el >= min(timeout, 25) * 0.8 or bool(re.search(r"time.?d? ?out", str(e), re.I))
+                print("[llm] %s %s FAIL %.1fs %s" % (role, label(c), el, str(e)[:70]))
+                if slow: R0["dead"][c] = time.time() + 240; break   # slow/timeout: skip this model for 4 min, no 2nd wait
+                if h == "retry" and attempt == 0: time.sleep(1.0); continue
                 R0["dead"][c] = time.time() + (30 if h == "retry" else h); break
     raise RuntimeError("Saare models busy/quota khatam (%s). Last: %s" % (role, str(last)[:140]))
 def llm(role, system, user, mt=None, hedge=False, timeout=60):

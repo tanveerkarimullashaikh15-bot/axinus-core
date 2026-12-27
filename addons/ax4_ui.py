@@ -504,7 +504,7 @@ def build_old_js(page):
         if a in js: js = js.replace(a, b)
         else: warn.append(name)
     rep("ws.send(JSON.stringify(SETUP))", "ws.send(JSON.stringify(window.AXSETUP?window.AXSETUP(SETUP):SETUP))", "voice-setup")
-    rep("const t=await inv('get_token',[]);", "const t=await inv('get_token',[]);try{const _c=await inv('voice_ctx',[]);window.__axctx=(_c&&_c.text)||'';}catch(e){window.__axctx='';}", "voice-ctx")
+    rep("const t=await inv('get_token',[]);", "const t=await inv('get_token',[]);try{const _c=await Promise.race([inv('voice_ctx',[]),new Promise(r=>setTimeout(()=>r(null),2500))]);window.__axctx=(_c&&_c.text)||'';}catch(e){window.__axctx='';}", "voice-ctx")
     rep("s.connect(ctxOut.destination)", "s.connect(window.AXGAIN?window.AXGAIN(ctxOut):ctxOut.destination)", "volume")
     rep("const cur={in:null,out:null};", "const cur={in:null,out:null};window.AXWS=()=>({ws:ws,ready:ready});", "ws-expose")
     rep("if(m.setupComplete){ready=true;st('live - ready Sir!');return;}", "if(m.setupComplete){ready=true;st('live - ready Sir!');try{const _n=Date.now(),_l=+(localStorage.getItem('axgreet_t')||0);if(localStorage.getItem('axgreet')!=='off'&&_n-_l>1800000){localStorage.setItem('axgreet_t',_n);inv('voice_greet',[]).then(g=>{if(g&&g.text&&ws&&ws.readyState===1)ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:'SYSTEM: Voice just started. Greet Sir warmly in 2 short spoken sentences, in his Hinglish style, using only these facts: '+g.text+' Say only the greeting facts; do NOT ask how you can help or any question, then stay quiet and wait. Do not call any tool.'}]}],turnComplete:true}}));}).catch(()=>{});}}catch(e){}return;}", "voice-greet")

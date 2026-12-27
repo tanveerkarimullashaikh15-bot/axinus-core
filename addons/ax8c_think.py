@@ -18,7 +18,7 @@ def research_answer(task):
     emit("research", "mark", "%d sources mile, jawab likh raha hoon" % len(srcs))
     if not srcs: return "Sir, is sawal ke liye web se bharosemand source nahi mila, isliye main andaza lagakar jawab nahi dunga. Thodi der baad dobara try karein ya sawal thoda specific karein."
     sysm = _AXTSYS + _AXFMT + "\nYou are answering a time-sensitive question. Use ONLY the numbered web sources below; cite [n] after facts. Every number or spec you state MUST appear in the sources; never use your own memory for specs or prices. If it is missing write 'Sources me confirm nahi'. If the sources are off-topic say so in one line instead of guessing. Start with: Checked: " + datetime.date.today().strftime("%d %B %Y") + "." + fmt_facts(srcs)
-    m, _u = chat("think", [{"role": "system", "content": sysm}, {"role": "user", "content": str(task)}], None, 2200, 40, False)
+    m, _u = chat("think", [{"role": "system", "content": sysm}, {"role": "user", "content": str(task)}], None, 1500, 25, True)
     t = (m.content or "").strip()
     if not t: raise RuntimeError("empty")
     t = _ax_imgs(t)
@@ -37,8 +37,10 @@ def _ax_imgs(t):
 def think_ok(task):
     t = str(task)
     return bool(NVK) and 12 < len(t) < 3000 and not _AXPRIV.search(t) and bool(_AXTHINK.search(t) or len(t) > 140) and not _ax_hist_private()
+_TIMEQ = _re_t.compile(r"(?i)\b(time kya|kitne baje|kya time|what(?:'s| is)? the time|current time|abhi.*(time|baje)|aaj.*(date|tarikh|din kaun|kaun sa din)|today'?s date|what day)\b")
 _ax_orig_brain = brain_loop
 def brain_loop(task):
+    if _TIMEQ.search(str(task)) and len(str(task)) < 70: return "Sir, abhi India (IST) mein " + get_datetime() + " hai."
     if fresh_ok(task):
         try: return research_answer(task)
         except Exception as e:
@@ -48,7 +50,7 @@ def brain_loop(task):
         try:
             hist = [h for h in HISTORY[-6:] if h.get("role") in ("user", "assistant") and isinstance(h.get("content"), str)]
             msgs = [{"role": "system", "content": _AXTSYS + _AXFMT + "\nDate: " + get_datetime()}] + hist + [{"role": "user", "content": str(task)}]
-            m, _u = chat("think", msgs, None, 1800, 30, False); t = (m.content or "")
+            m, _u = chat("think", msgs, None, 1500, 25, True); t = (m.content or "")
             if t and len(t.strip()) > 2:
                 try: JOB["ntools"] = 0
                 except Exception: pass

@@ -156,7 +156,7 @@ def route_task(t):
 
 def brain_step(msgs, tl, first):
     with Stage("brain", "Planning" if first else "Reviewing results", "auto") as st:
-        m, used = chat("brain", msgs, tl, timeout=60)
+        m, used = chat("brain", msgs, tl, timeout=30, hedge=True)
         st.model = used
     USAGE["groq_calls"] += 1
     return m

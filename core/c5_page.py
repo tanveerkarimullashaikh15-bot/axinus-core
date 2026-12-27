@@ -70,14 +70,14 @@ const f=e.inputBuffer.getChannelData(0);const p=new Int16Array(f.length);
 let sq=0;for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));sq+=v*v;p[i]=v<0?v*32768:v*32767;}
 const pk=JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(p.buffer)),mimeType:'audio/pcm;rate=16000'}}});
 if(srcs.length||(ctxOut&&ctxOut.currentTime<nextT+0.6)){
-let on=true,th=0.12;try{on=localStorage.getItem('axbarge')!=='off';th=+(localStorage.getItem('axbargeth')||0.12);}catch(x){}
+let on=true,th=0.17;try{on=localStorage.getItem('axbarge')!=='off';th=+(localStorage.getItem('axbargeth')||0.17);}catch(x){}
 if(!on)return;
 const rms=Math.sqrt(sq/f.length);window.__pre=(window.__pre||[]);window.__pre.push(pk);if(window.__pre.length>8)window.__pre.shift();
 if((window.__cal||0)<6){window.__echo=((window.__echo||0)*(window.__cal||0)+rms)/((window.__cal||0)+1);window.__cal=(window.__cal||0)+1;return;}
-const hit=rms>Math.max(th,Math.max(window.__echo,0.01)*2.5);
+const hit=rms>Math.max(th,Math.max(window.__echo,0.01)*3);
 if(!hit)window.__echo=window.__echo*0.97+rms*0.03;
 window.__hot=hit?(window.__hot||0)+1:0;
-if(window.__hot>=4){stopPlay();window.__pre.forEach(m=>ws.send(m));window.__pre=[];window.__hot=0;window.__cal=0;window.__echo=0;}
+if(window.__hot>=6){stopPlay();window.__pre.forEach(m=>ws.send(m));window.__pre=[];window.__hot=0;window.__cal=0;window.__echo=0;}
 return;}
 window.__cal=0;window.__echo=0;
 window.__pre=[];window.__hot=0;
