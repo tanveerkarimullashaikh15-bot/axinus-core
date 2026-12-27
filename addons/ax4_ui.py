@@ -120,7 +120,7 @@ body[data-m=think] .eq i{animation-play-state:running;animation-duration:.45s;op
 @keyframes sh{to{background-position:-200% 0}}
 .sw{display:flex;gap:10px;margin:4px 0 12px}.sw button{width:46px;height:46px;border-radius:14px;border:2px solid var(--ln);cursor:pointer}.sw button.on{border-color:#fff}
 .gr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#pfl .row a{color:#fff}
+#pfl .row a{color:#fff;text-decoration:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-width:0}#pfl .pfn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}#pfl .pfd{font-size:11px;color:var(--mut);flex:none}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;z-index:20}
 #sb{position:fixed;top:0;bottom:0;left:0;width:310px;max-width:88vw;background:#0b0c10;border-right:1px solid var(--ln2);z-index:21;transform:translateX(-102%);transition:transform .22s;display:flex;flex-direction:column;padding:12px;gap:8px}
 #sb.on{transform:none}
@@ -476,7 +476,7 @@ function renderSet(){$('setb').innerHTML=TABS.map(t=>'<button class="btn" data-t
 $('setb').onclick=e=>{const b=e.target.closest('button');if(b)settings(b.dataset.t);};
 async function loadPdf(){const b=$('pfl');b.innerHTML='<div class="emp"><span class="spn"></span> Files load ho rahi hain...</div>';let f=null;try{f=await Promise.race([api('files_list'),new Promise(r=>setTimeout(()=>r('timeout'),9000))]);}catch(e){f=null;}
 if(!f||f==='timeout'||f.error){b.innerHTML='<div class="emp">Files abhi load nahi hui (server slow ya Drive jud nahi). <button class="rty" id="pfr">Retry</button></div>';const r=$('pfr');if(r)r.onclick=loadPdf;return;}
-const L=f.files||[];b.innerHTML=L.length?L.map(x=>'<div class="row"><a href="'+E(x.link)+'" target="_blank" rel="noopener">'+E(x.name)+'</a></div>').join(''):'<div class="emp">\uD83D\uDCC4 Abhi koi PDF nahi bani. Upar topic likho aur PDF banao dabao.</div>';}
+const L=(f.files||[]).filter(x=>!/\.txt$/i.test(x.name)).slice(0,30);const nm=p=>{let n=String(p).split('/').pop().replace(/\.[a-z0-9]+$/i,'');const m=n.match(/_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})$/);n=n.replace(/_\d{8}_\d{4}$/,'').replace(/_/g,' ');return {n:n.charAt(0).toUpperCase()+n.slice(1),d:m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]:''};};b.innerHTML=L.length?L.map(x=>{const q=nm(x.name);return '<div class="row pfr"><a href="'+E(x.link)+'" target="_blank" rel="noopener"><span class="pfn">\uD83D\uDCC4 '+E(q.n)+'</span><span class="pfd">'+E(q.d)+'</span></a></div>';}).join(''):'<div class="emp">\uD83D\uDCC4 Abhi koi PDF nahi bani. Upar topic likho aur PDF banao dabao.</div>';}
 $('pgo').onclick=()=>{const t=$('pdt').value.trim();if(!t){toast('Pehle topic likho','i');return;}send('Is topic par ek professional PDF banao ('+$('pdth').value+' theme): '+t);$('pdt').value='';};
 $('pimg').onclick=()=>{setTab('home');$('tx').value='Is image ka professional PDF report banao';$('bup').click();};
 $('ndig').onclick=async()=>{openMod('SAVED NEWS DIGEST','<div class="sk"></div><div class="sk"></div>');const r=await api('news_digest');$('mc').innerHTML='<div style="white-space:pre-wrap">'+E((r&&r.text)||(r&&r.error)||'Digest nahi mila')+'</div>';};
