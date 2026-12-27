@@ -129,15 +129,16 @@ body.hasmsg #pChats #sl .si{background:none}
 .wk.act{border-color:#2f7f62;box-shadow:0 0 8px rgba(52,211,153,.25)}
 """
 SH_HTML = ('<div id="nov"></div><aside id="nsb"><div class="nh"><b>AXINUS</b><button id="nsrch" title="Search">' + _i("search") + '</button></div>'
+  + '<div class="nlb">Build</div>'
   + "".join('<button class="ni" data-go="%s">%s<span>%s</span></button>' % (k, _i(ic), n) for k, ic, n in [("projects", "proj", "Projects"), ("code", "code", "Code"), ("studio", "art", "Artifacts")])
-  + '<div class="nsep"></div>'
+  + '<div class="nsep"></div><div class="nlb">Tools</div>'
   + "".join('<button class="ni" data-go="%s">%s<span>%s</span></button>' % (k, _i(ic), n) for k, ic, n in [("news", "news", "India News"), ("map", "map", "Maps"), ("tasks", "task", "Tasks"), ("pdf", "pdf", "PDF Studio"), ("inbox", "chat", "Messages"), ("family", "map", "Family")])
   + '<div class="nsep"></div><div class="nlb">Recents</div><div id="nrc"></div><button class="ni nva" id="nva">View all' + _i("chev") + '</button><div class="nfl"></div>'
   + '<div class="nbot"><button class="cbtn" data-go="settings" title="Settings">' + _i("set") + '</button><button class="pill2" id="nnew">' + _i("plus") + 'New chat</button></div></aside>'
   + '<div id="ntop"><button id="nhb" title="Menu">' + _i("menu") + '</button><div id="ntt"></div><button id="ncomp" title="New chat">' + _i("compose") + '</button></div>'
   + '<div id="psh"><div id="psp"><div class="grab"></div><div class="pshh"><button id="pshx">' + _i("x") + '</button>Add to chat</div>'
   + '<div class="tiles"><button class="tile" id="pcam">' + _i("cam") + 'Camera</button><button class="tile" id="pimg">' + _i("img") + 'Photos</button><button class="tile" id="pfil">' + _i("file") + 'Files</button></div>'
-  + '<div class="lst"><button class="row" id="ppro">' + _i("proj") + '<div>Add to project<small id="pprn">None</small></div>' + _i("chev", "ix ch") + '</button><button class="row" id="pper">' + _i("hand") + '<div>Permission<small>Manual</small></div>' + _i("chev", "ix ch") + '</button><button class="row" id="pcon">' + _i("conn") + '<div>Connectors<small>Coming soon</small></div>' + _i("chev", "ix ch") + '</button><button class="row" id="pski">' + _i("skill") + '<div>Skills</div>' + _i("chev", "ix ch") + '</button></div>'
+  + '<div class="lst"><button class="row" id="ppro">' + _i("proj") + '<div>Add to project<small id="pprn">None</small></div>' + _i("chev", "ix ch") + '</button><button class="row" id="pper">' + _i("hand") + '<div>Permission<small>Ask every time</small></div>' + _i("chev", "ix ch") + '</button><button class="row" id="pcon">' + _i("conn") + '<div>Connectors<small>Not yet - soon</small></div>' + _i("chev", "ix ch") + '</button><button class="row" id="pski">' + _i("skill") + '<div>Skills</div>' + _i("chev", "ix ch") + '</button></div>'
   + '<div class="sub" style="margin-top:6px">Quick actions</div><div id="pqa"></div></div></div>'
   + '<div id="lpm"></div>'
   + '<div id="vo"><div class="vt"><button id="vgear" title="Voice settings">' + _i("set") + '</button></div><div id="vmid"><canvas id="vcv"></canvas><div id="vgr"></div><div id="vst"></div><div id="vtr"></div></div><button id="vmic" title="Start / stop">' + _i("mic") + '</button><div id="vbar"><div class="chip2">Gemini Live</div><button id="vx" title="Close">' + _i("x") + '</button></div></div>'
