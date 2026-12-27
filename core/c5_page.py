@@ -63,7 +63,7 @@ async function startMic(){
 mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
 ctxIn=new AudioContext({sampleRate:16000});
 const src=ctxIn.createMediaStreamSource(mic);
-proc=ctxIn.createScriptProcessor(2048,1,1);
+proc=ctxIn.createScriptProcessor(1024,1,1);
 proc.onaudioprocess=e=>{
 if(!ws||ws.readyState!==1||!ready)return;
 const f=e.inputBuffer.getChannelData(0);const p=new Int16Array(f.length);
@@ -72,7 +72,7 @@ const pk=JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(p.buffer)
 if(srcs.length||(ctxOut&&ctxOut.currentTime<nextT+0.6)){
 let on=true,th=0.07;try{on=localStorage.getItem('axbarge')!=='off';th=+(localStorage.getItem('axbargeth')||0.07);}catch(x){}
 if(!on)return;
-const rms=Math.sqrt(sq/f.length);window.__pre=(window.__pre||[]);window.__pre.push(pk);if(window.__pre.length>4)window.__pre.shift();
+const rms=Math.sqrt(sq/f.length);window.__pre=(window.__pre||[]);window.__pre.push(pk);if(window.__pre.length>8)window.__pre.shift();
 window.__hot=rms>th?(window.__hot||0)+1:0;
 if(window.__hot>=3){stopPlay();window.__pre.forEach(m=>ws.send(m));window.__pre=[];window.__hot=0;}
 return;}
@@ -94,17 +94,23 @@ function hideAp(){$('ap').style.display='none';}
 $('apy').onclick=async()=>{hideAp();await inv('answer_approval',[true]);};
 $('apn').onclick=async()=>{hideAp();await inv('answer_approval',[false]);};
 
+function lvShow(t){let c=$('lvbar');if(!c){c=document.createElement('div');c.id='lvbar';c.style.cssText='margin:6px 0;padding:6px 10px;border:1px solid #2b4a5c;border-radius:10px;background:#0a1621;color:#9fe8c8;font:12px system-ui;display:flex;gap:8px;align-items:center';const sp=document.createElement('span');sp.textContent='\u25CF';sp.style.cssText='color:#34d399;animation:lvp 1s infinite';const tt=document.createElement('span');tt.id='lvtx';tt.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';c.appendChild(sp);c.appendChild(tt);const st=document.createElement('style');st.textContent='@keyframes lvp{50%{opacity:.25}}';document.head.appendChild(st);const inp=$('tx').parentNode;inp.parentNode.insertBefore(c,inp);}
+c.style.display=t?'flex':'none';const x=$('lvtx');if(x)x.textContent=t;}
 async function executeTask(req){
 st('Groq Brain running...');logLine('⚙️ Task',req);
 let out='';
 try{
 const j=await inv('start_job',[req]);
+let _ev=-1,_t0=Date.now(),_n=0,_last='Soch raha hoon';lvShow(_last+' · 0s');
 for(let i=0;i<4400;i++){
 await new Promise(r=>setTimeout(r,i<400?150:1000));
 const r=await inv('poll_job',[j.id]);
 if(r.status==='approval'){showAp(r.msg);}
 else{hideAp();if(r.status==='done'){out=r.text;break;}}
+try{if(i%3===0||i>=400){const p=await inv('pulse',[_ev,0]);if(p&&p.events){if(p.last>_ev)_ev=p.last;for(const e of p.events){if(e.s==='run'||e.s==='mark'){_n++;_last=(e.n||e.w)+': '+(e.m||'').replace(/^TASK RECEIVED.*/,'Task mila')+(e.model?' ('+e.model+')':'');}}}}}catch(e){}
+lvShow(_last+' · '+Math.round((Date.now()-_t0)/1000)+'s'+(_n?' · step '+_n:''));
 }
+lvShow('');
 if(!out)out='Timeout: bahut lamba kaam hai, result abhi nahi aaya, kaam chal raha ho sakta hai.';
 }catch(e){out='Tool error: '+e;}
 logLine('💡 Result',String(out));
