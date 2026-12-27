@@ -189,6 +189,8 @@ def pick_tools(task, tl):
     sub = [x for x in tl if x["function"]["name"] in names]
     return sub if len(sub) >= 3 else tl
 
+_NEEDS_SEARCH = re.compile(r"(?i)\b(latest|newest|current|abhi|aaj|today|price|rate|score|vs|versus|difference|compare|comparison|specs?|specification|release[d]?|launch(?:ed)?|news|khabar|kaun sa naya|kitne ka|kitna hai)\b")
+_PHONEV = re.compile(r"(?i)\b(open|kholo|call|whatsapp|play|chalao|bhejo|send|alarm|remind|yaad dila|screenshot|volume|brightness|flashlight|torch)\b")
 _LEAK = re.compile(r"<\|[a-z_]+\|>|to=functions\.[\w.]*|assistant<\|channel")
 def brain_loop(task):
     mem = globals().get("facts_text", lambda: "")()
@@ -197,6 +199,12 @@ def brain_loop(task):
     heavy = len(str(task)) > 700 or bool(re.search(r"(?i)\b(phase|batch|audit|step\s*\d)\b.*\b(test|tests|report|build)", str(task)))
     if heavy: sys_p += "\nHEAVY TASK MODE: this is a long multi-part job. Work through it step by step using real tools, one part at a time; never invent results (write NOT TESTED if a tool is unavailable). The final answer must be a DETAILED structured report in plain text (no 2-3 sentence limit), listing each part with PASS/FAIL/evidence."
     msgs = [{"role": "system", "content": sys_p}] + (globals().get("CTX_MSGS") or (lambda: HISTORY[-10:]))() + [{"role": "user", "content": task}]
+    if not heavy and _NEEDS_SEARCH.search(str(task)) and not _PHONEV.search(str(task)):  # code-level guarantee: fetch live data first, model cannot skip it
+        try:
+            pre = tavily_live_search(str(task)[:220]); emit("brain", "mark", "Pre-search done")
+            if pre and not str(pre).startswith("Search Error"):
+                msgs[0]["content"] += "\n\nPRE-FETCHED WEB RESULTS for this question (use ONLY these for facts/specs/prices; ignore your memory if it differs; end with 'Source: <sites>, <date>'; if they are off-topic say so):\n" + str(pre)[:3800]
+        except Exception as e: emit("brain", "mark", "Pre-search fail: " + str(e)[:60])
     tl = _tl(BRAIN_TOOLS) if heavy else pick_tools(task, _tl(BRAIN_TOOLS))
     JOB["ntools"] = len(tl)
     final = ""; lim = 16 if heavy else 10; raw = ""; leaks = 0
