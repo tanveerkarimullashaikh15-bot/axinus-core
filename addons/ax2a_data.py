@@ -56,7 +56,7 @@ def remember_turn(task, final, workers=None):
         print("session save fail:", str(e)[:80])
 
 def _restore(d):
-    HISTORY[:] = [{"role": m["role"], "content": m["content"][:600]} for m in d.get("messages", [])[-12:] if m.get("role") in ("user", "assistant")]
+    HISTORY[:] = [{"role": m["role"], "content": m["content"][:1000]} for m in d.get("messages", [])[-12:] if m.get("role") in ("user", "assistant")]
     try: pathlib.Path(HIST_PATH).write_text(json.dumps(HISTORY, ensure_ascii=False))
     except Exception: pass
 
