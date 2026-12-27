@@ -258,7 +258,8 @@ const inl=s=>E(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/`([^`\n]+)`/g,'<
 const L=t.split('\n'),o=[];let i=0;
 const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
 while(i<L.length){const l=L[i];let m;
-if((m=l.match(/^\s*— Workers: (.*)$/))){const w=m[1].split(/,\s*(?=[A-Z])/).filter(Boolean);o.push('<details class="rn"><summary>Ran '+w.length+(w.length===1?' step':' steps')+'</summary><div>'+w.map(x=>'<div>'+E(x)+'</div>').join('')+'</div></details>');i++;continue;}
+if((m=l.match(/^\s*— Took: ([\d.]+)s\s*$/))){window.__tk=m[1];i++;continue;}
+if((m=l.match(/^\s*— Workers: (.*)$/))){const w=m[1].split(/,\s*(?=[A-Z])/).filter(Boolean);window.__wk=w;o.push('<details class="rn"><summary>Ran '+w.length+(w.length===1?' step':' steps')+'</summary><div>'+w.map(x=>'<div>'+E(x)+'</div>').join('')+'</div></details>');i++;continue;}
 if(/^\s*(---+|\*\*\*+|___+)\s*$/.test(l)){o.push('<hr>');i++;continue;}
 if((m=l.match(/^\s*#{1,6}\s+(.*)$/))){o.push('<div class="mh">'+inl(m[1].replace(/\*\*/g,''))+'</div>');i++;continue;}
 if(/^\s*\|.*\|\s*$/.test(l)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i+1])){const h=cells(l);i+=2;let rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){rows.push(cells(L[i]));i++;}
@@ -268,6 +269,7 @@ o.push('<'+(ord?'ol':'ul')+' class="ml">'+it.map(x=>'<li>'+x+'</li>').join('')+'
 if(/^\s*\$\$/.test(l)){o.push('<div class="mm">'+E(l.replace(/\$\$/g,'').trim())+'</div>');i++;continue;}
 if(/^\s*$/.test(l)){o.push('<div class="ms"></div>');i++;continue;}
 o.push(inl(l)+'<br>');i++;}
+if(window.__wk||window.__tk){const nm=['Core'].concat((window.__wk||[]).map(x=>x.split(' · ')[0])).filter((v,k,a)=>a.indexOf(v)===k).slice(0,4);o.unshift('<div class="wb">'+nm.map(x=>'<span>'+E(x)+'</span>').join('')+(window.__tk?'<i>'+E(window.__tk)+'s</i>':'')+'</div>');}window.__wk=null;window.__tk=null;
 t=o.join('').replace(/(<div class="ms"><\/div>){2,}/g,'<div class="ms"></div>');
 
 t=t.replace(/https?:\/\/[^\s<"]+/g,function(u){

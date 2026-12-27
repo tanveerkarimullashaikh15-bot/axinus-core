@@ -246,7 +246,7 @@ def footer():
             if w == "brain": continue
             mo = JOB["models"].get(w, "")
             parts.append(WN[w] + (" · " + mo if mo else ""))
-        return ("\n— Workers: " + ", ".join(parts)) if parts else ""
+        return (("\n— Workers: " + ", ".join(parts)) if parts else "") + ("\n— Took: %.1fs" % (time.time() - JOB["t0"]) if JOB.get("t0") else "")
     except Exception:
         return ""
 
@@ -255,7 +255,7 @@ def ask(task):
     task = str(task if task is not None else "").strip()
     if not task: return "Sir, kuch likha nahi mila. Dobara bolein."
     if len(task) > 12000: task = task[:12000] + "\n[...input too long, trimmed to 12000 characters]"
-    CUR_TASK[0] = str(task); JOB["workers"] = []; JOB["models"] = {}; TRACE.clear()
+    JOB["t0"] = time.time(); CUR_TASK[0] = str(task); JOB["workers"] = []; JOB["models"] = {}; TRACE.clear()
     emit("brain", "mark", "TASK RECEIVED: " + str(task)[:70])
     ok = True; final = ""; base_used = False
     try:

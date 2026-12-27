@@ -77,7 +77,7 @@ def sess_text(sid=None):
     if not d: return J({"text": ""})
     out = [(d.get("title") or "Chat")]
     for m in d.get("messages", []):
-        out.append(("Me: " if m.get("role") == "user" else "AXINUS: ") + re.sub(r"\n— Workers:[^\n]*", "", str(m.get("content", ""))).strip())
+        out.append(("Me: " if m.get("role") == "user" else "AXINUS: ") + re.sub(r"\n— (?:Workers|Took):[^\n]*", "", str(m.get("content", ""))).strip())
     return J({"text": "\n\n".join(out)})
 try: ADDON_API["sess_text"] = sess_text; API["sess_text"] = sess_text
 except Exception as e: print("[sess_text]", e)
