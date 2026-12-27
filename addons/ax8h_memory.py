@@ -1,6 +1,6 @@
 # Whole-chat memory: the full current chat (not just the last 10 turns) is available to the brain and to new voice sessions.
 # Recent turns go in verbatim within a char budget; everything older is folded into a cached rolling summary.
-_CTX_BUDGET = 14000
+_CTX_BUDGET = 5500
 _SUMC = {}
 def _ctx_turns():
     try:

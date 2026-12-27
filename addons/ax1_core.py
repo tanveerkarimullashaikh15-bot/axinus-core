@@ -189,6 +189,7 @@ def pick_tools(task, tl):
     sub = [x for x in tl if x["function"]["name"] in names]
     return sub if len(sub) >= 3 else tl
 
+_LEAK = re.compile(r"<\|[a-z_]+\|>|to=functions\.[\w.]*|assistant<\|channel")
 def brain_loop(task):
     mem = globals().get("facts_text", lambda: "")()
     up = _recent_img() or (LASTUP.get("path", "") if time.time() - LASTUP.get("t", 0) < 7200 else "")
@@ -198,13 +199,16 @@ def brain_loop(task):
     msgs = [{"role": "system", "content": sys_p}] + (globals().get("CTX_MSGS") or (lambda: HISTORY[-10:]))() + [{"role": "user", "content": task}]
     tl = _tl(BRAIN_TOOLS) if heavy else pick_tools(task, _tl(BRAIN_TOOLS))
     JOB["ntools"] = len(tl)
-    final = ""; lim = 16 if heavy else 10; raw = ""
+    final = ""; lim = 16 if heavy else 10; raw = ""; leaks = 0
     for step in range(lim):
         try: m = brain_step(msgs, tl, step == 0)
         except Exception as e:
             emit("brain", "mark", "Step fail: " + str(e)[:80]); raw = raw or ""; break
+        if not m.tool_calls and _LEAK.search(m.content or "") and leaks < 2:
+            leaks += 1; emit("brain", "mark", "Model leaked tool-call text, retry %d" % leaks)
+            msgs.append({"role": "user", "content": "(System: tumhara pichla output tool-call text ki tarah leak hua. Ab sahi function call karo ya seedha final jawab do. Special tokens mat likho.)"}); continue
         if not m.tool_calls:
-            raw = m.content or raw
+            raw = _LEAK.sub("", m.content or "") or raw
             final = finish(m.content or "") or (m.content or ""); break
         raw = m.content or raw
         calls = [dict({"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}}, **({"extra_content": c.extra_content} if getattr(c, "extra_content", None) else {})) for c in m.tool_calls]
@@ -224,6 +228,7 @@ def brain_loop(task):
         except Exception as e:
             emit("brain", "mark", "Final synth fail: " + str(e)[:80])
         final = final or raw
+    final = _LEAK.sub("", final or "").strip()
     return final or "Sir, model se jawab nahi mila (shayad quota/limit). Kuch der baad dobara bolein ya chhota hissa bhej dein. Take care, Sir."
 
 def footer():
