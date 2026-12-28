@@ -64,7 +64,7 @@ def _groq_ids():
     except Exception: pass
     return R0["gids"] or ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 def _cer_ids():
-    if not CEREBRAS_KEY: return []
+    if not CEREBRAS_KEY or str(os.environ.get('AXINUS_CEREBRAS', '0')) != '1': return []   # Cerebras is paid now: off unless AXINUS_CEREBRAS=1
     if R0.get("cids") and time.time() - R0.get("ct", 0) < 600: return R0["cids"]
     try:
         r = requests.get("https://api.cerebras.ai/v1/models", headers={"Authorization": "Bearer " + CEREBRAS_KEY}, timeout=10)
