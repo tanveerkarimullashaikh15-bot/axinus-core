@@ -134,7 +134,7 @@ def _tun_watch():
         time.sleep(40)
         try:
             ok = p.poll() is None
-                        bad = 0 if ok else bad + 1
+            bad = 0 if ok else bad + 1
             if bad >= 2:
                 bad = 0; os.system("pkill cloudflared")
                 p, CF_LOG, _u2, _r2 = _start_tunnel("auto"); URL = _u2 or URL
