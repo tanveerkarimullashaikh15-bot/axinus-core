@@ -85,9 +85,9 @@ def _wait_up(u, tries=30):
         if _doh_ok(host): return True
         time.sleep(3)
     return False
-def _start_tunnel(proto="http2"):
+def _start_tunnel(proto="auto"):
     """start cloudflared; return (proc, log, url) only counting a URL as usable once the edge connection is REGISTERED"""
-    pr = subprocess.Popen([CFB, "tunnel", "--url", "http://127.0.0.1:8000", "--no-autoupdate", "--protocol", proto], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    pr = subprocess.Popen([CFB, "tunnel", "--url", "http://127.0.0.1:8000", "--no-autoupdate"] + ([] if proto == "auto" else ["--protocol", proto]), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     lg = []
     threading.Thread(target=lambda: [lg.append(l) for l in pr.stdout], daemon=True).start()
     u = None
@@ -100,12 +100,12 @@ def _start_tunnel(proto="http2"):
     return pr, lg, u, False
 os.system("pkill -f cloudflared"); time.sleep(1)
 URL = None; CF_LOG = []; p = None
-for _att, _proto in enumerate(("http2", "http2", "quic")):
+for _att, _proto in enumerate(("auto",)):   # ONE tunnel per run: repeated quick-tunnel creation from the same Colab IP gets rate-limited by Cloudflare
     if p is not None:
         try: p.kill()
         except Exception: pass
     p, CF_LOG, URL, _reg = _start_tunnel(_proto)
-    if URL and _reg and _wait_up(URL, 30): break
+    if URL and _reg and _wait_up(URL, 20): break
     print("DoH:", DOH_ERR); print("tunnel attempt %d (%s) not reachable (registered=%s) - retrying" % (_att + 1, _proto, _reg)); print("".join(CF_LOG)[-400:])
 print("✅ SERVER URL:", URL)
 try:
@@ -134,11 +134,10 @@ def _tun_watch():
         time.sleep(40)
         try:
             ok = p.poll() is None
-            if ok and URL: ok = _doh_ok(URL.split("//")[-1].split("/")[0])   # public-DNS check; the Colab resolver itself may not see quick-tunnel names
-            bad = 0 if ok else bad + 1
+                        bad = 0 if ok else bad + 1
             if bad >= 2:
                 bad = 0; os.system("pkill cloudflared")
-                p, CF_LOG, _u2, _r2 = _start_tunnel("http2"); URL = _u2 or URL
+                p, CF_LOG, _u2, _r2 = _start_tunnel("auto"); URL = _u2 or URL
                 print("tunnel restarted:", URL)
                 try:
                     if URL and "CODE" in globals() and CODE: _wait_up(URL); time.sleep(3); urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + CODE, data=URL.encode(), headers={"Title": "axinus url"}), timeout=10).read()
