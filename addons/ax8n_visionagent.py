@@ -37,8 +37,22 @@ def _vis_decide(goal, screen, hist, shot):
     m = re.search(r"\{.*\}", raw, re.S); a = json.loads(m.group(0)) if m else None
     if not isinstance(a, dict) or a.get("a") not in ("open", "click", "tap", "type", "scroll", "back", "home", "wait", "done", "fail"): raise ValueError("bad action: " + raw[:80])
     return a, ms[0]
+_SIMPLE = [("scroll", r"^\W*(please\s+)?(scroll|neeche|niche|upar|ooper)\b[^.]{0,30}$"), ("back", r"^\W*(back|peeche|wapas)\b[^.]{0,20}$"), ("home", r"^\W*(home|ghar)\b[^.]{0,20}$")]
+_KEEP = re.compile(r"(?i)keep|lagatar|continuous|jab tak|until|roz|baar baar|repeat|\bto the (end|bottom|top)\b|last tak|end tak")
+def _single_done(goal, hist):
+    """one-gesture goals (scroll / back / home): do it ONCE (or N times if the goal says N), then done. No endless scrolling."""
+    g = str(goal).strip().lower()
+    if _KEEP.search(g): return None
+    for act, rx in _SIMPLE:
+        if re.search(rx, g):
+            n = re.search(r"\b(\d{1,2})\b", g); need = min(int(n.group(1)), 10) if n else 1
+            hh = re.sub(r"\s", "", str(hist))
+            if hh.count('"a":"%s"' % act) + hh.count("'a':'%s'" % act) >= need: return {"a": "done", "msg": "Ho gaya."}
+    return None
 def phone_step(goal, screen, hist, shot=None):
     if PHONE["stop"]: return J({"a": "fail", "msg": "Sir, phone control rok diya."})
+    d = _single_done(goal, hist)
+    if d: return J(d)
     a = _bp(goal, screen, hist)
     if a: return J(a)
     if shot is None or str(shot) == "NOSHOT": return _ps8m(goal, screen, hist)      # old app / screenshot unavailable
