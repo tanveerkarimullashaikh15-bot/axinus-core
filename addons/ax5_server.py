@@ -66,13 +66,18 @@ for _try in range(3):
     os.system("chmod +x " + CFB)
     if os.path.exists(CFB) and os.path.getsize(CFB) > 5_000_000 and os.access(CFB, os.X_OK): break
     time.sleep(2)
+DOH_ERR = []
 def _doh_ok(host):
-    """ask Cloudflare DNS-over-HTTPS (not the local resolver) if the new hostname exists; a failing local lookup would only get cached as NXDOMAIN"""
+    """ask public DNS-over-HTTPS (Cloudflare, then Google) if the new hostname exists; the local resolver is not used"""
     import urllib.request, json as _j
-    try:
-        r = urllib.request.urlopen(urllib.request.Request("https://cloudflare-dns.com/dns-query?name=%s&type=A" % host, headers={"accept": "application/dns-json"}), timeout=8)
-        return bool(_j.loads(r.read().decode()).get("Answer"))
-    except Exception: return False
+    for u in ("https://cloudflare-dns.com/dns-query?name=%s&type=A" % host, "https://dns.google/resolve?name=%s&type=A" % host):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(u, headers={"accept": "application/dns-json"}), timeout=8)
+            d = _j.loads(r.read().decode())
+            if d.get("Answer"): return True
+            DOH_ERR[:] = ["no answer (status %s) from %s" % (d.get("Status"), u.split("/")[2])]
+        except Exception as e: DOH_ERR[:] = ["%s: %s" % (u.split("/")[2], str(e)[:80])]
+    return False
 def _wait_up(u, tries=30):
     """wait until the fresh quick-tunnel hostname exists in public DNS (checked over DoH, no local-resolver probing)"""
     host = u.split("//")[-1].split("/")[0]
@@ -101,7 +106,7 @@ for _att, _proto in enumerate(("http2", "http2", "quic")):
         except Exception: pass
     p, CF_LOG, URL, _reg = _start_tunnel(_proto)
     if URL and _reg and _wait_up(URL, 30): break
-    print("tunnel attempt %d (%s) not reachable (registered=%s) - retrying" % (_att + 1, _proto, _reg)); print("".join(CF_LOG)[-400:])
+    print("DoH:", DOH_ERR); print("tunnel attempt %d (%s) not reachable (registered=%s) - retrying" % (_att + 1, _proto, _reg)); print("".join(CF_LOG)[-400:])
 print("✅ SERVER URL:", URL)
 try:
     import hashlib, urllib.request
