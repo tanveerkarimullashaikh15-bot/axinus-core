@@ -66,17 +66,6 @@ for _try in range(3):
     os.system("chmod +x " + CFB)
     if os.path.exists(CFB) and os.path.getsize(CFB) > 5_000_000 and os.access(CFB, os.X_OK): break
     time.sleep(2)
-p = subprocess.Popen([CFB, "tunnel", "--url", "http://127.0.0.1:8000", "--no-autoupdate"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-CF_LOG = []
-threading.Thread(target=lambda: [CF_LOG.append(l) for l in p.stdout], daemon=True).start()
-URL = None
-for _ in range(45):
-    found = [u for u in re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", "".join(CF_LOG)) if not u.startswith("https://api.")]
-    if found:
-        URL = found[-1]
-        break
-    time.sleep(1)
-print("✅ SERVER URL:", URL)
 def _wait_up(u, tries=40):
     """A fresh quick-tunnel hostname needs time before DNS resolves. Wait until it does, so the app never gets ERR_NAME_NOT_RESOLVED."""
     import urllib.request, urllib.error
@@ -85,6 +74,29 @@ def _wait_up(u, tries=40):
         except urllib.error.HTTPError: return True
         except Exception: time.sleep(2)
     return False
+def _start_tunnel(proto="http2"):
+    """start cloudflared; return (proc, log, url) only counting a URL as usable once the edge connection is REGISTERED"""
+    pr = subprocess.Popen([CFB, "tunnel", "--url", "http://127.0.0.1:8000", "--no-autoupdate", "--protocol", proto], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    lg = []
+    threading.Thread(target=lambda: [lg.append(l) for l in pr.stdout], daemon=True).start()
+    u = None
+    for _ in range(60):
+        txt = "".join(lg)
+        f = [x for x in re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", txt) if not x.startswith("https://api.")]
+        if f: u = f[-1]
+        if u and "egistered tunnel connection" in txt: return pr, lg, u, True
+        time.sleep(1)
+    return pr, lg, u, False
+os.system("pkill -f cloudflared"); time.sleep(1)
+URL = None; CF_LOG = []; p = None
+for _att, _proto in enumerate(("http2", "http2", "quic")):
+    if p is not None:
+        try: p.kill()
+        except Exception: pass
+    p, CF_LOG, URL, _reg = _start_tunnel(_proto)
+    if URL and _reg and _wait_up(URL, 15): break
+    print("tunnel attempt %d (%s) not reachable (registered=%s) - retrying" % (_att + 1, _proto, _reg)); print("".join(CF_LOG)[-400:])
+print("✅ SERVER URL:", URL)
 try:
     import hashlib, urllib.request
     _cf = (MEM_DIR if "MEM_DIR" in globals() else os.environ.get("AX_DATA", "/content")) + "/axcode.txt"
@@ -118,13 +130,7 @@ def _tun_watch():
             bad = 0 if ok else bad + 1
             if bad >= 2:
                 bad = 0; os.system("pkill cloudflared")
-                p = subprocess.Popen([CFB, "tunnel", "--url", "http://127.0.0.1:8000", "--no-autoupdate"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-                CF_LOG = []; _pp, _lg = p, CF_LOG
-                threading.Thread(target=lambda: [_lg.append(l) for l in _pp.stdout], daemon=True).start()
-                for _ in range(45):
-                    f = [u for u in re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", "".join(_lg)) if not u.startswith("https://api.")]
-                    if f: URL = f[-1]; break
-                    time.sleep(1)
+                p, CF_LOG, _u2, _r2 = _start_tunnel("http2"); URL = _u2 or URL
                 print("tunnel restarted:", URL)
                 try:
                     if URL and "CODE" in globals() and CODE: _wait_up(URL); time.sleep(3); urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + CODE, data=URL.encode(), headers={"Title": "axinus url"}), timeout=10).read()
