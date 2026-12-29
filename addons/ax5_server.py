@@ -66,13 +66,19 @@ for _try in range(3):
     os.system("chmod +x " + CFB)
     if os.path.exists(CFB) and os.path.getsize(CFB) > 5_000_000 and os.access(CFB, os.X_OK): break
     time.sleep(2)
-def _wait_up(u, tries=40):
-    """A fresh quick-tunnel hostname needs time before DNS resolves. Wait until it does, so the app never gets ERR_NAME_NOT_RESOLVED."""
-    import urllib.request, urllib.error
+def _doh_ok(host):
+    """ask Cloudflare DNS-over-HTTPS (not the local resolver) if the new hostname exists; a failing local lookup would only get cached as NXDOMAIN"""
+    import urllib.request, json as _j
+    try:
+        r = urllib.request.urlopen(urllib.request.Request("https://cloudflare-dns.com/dns-query?name=%s&type=A" % host, headers={"accept": "application/dns-json"}), timeout=8)
+        return bool(_j.loads(r.read().decode()).get("Answer"))
+    except Exception: return False
+def _wait_up(u, tries=30):
+    """wait until the fresh quick-tunnel hostname exists in public DNS (checked over DoH, no local-resolver probing)"""
+    host = u.split("//")[-1].split("/")[0]
     for _ in range(tries):
-        try: urllib.request.urlopen(u + "/", timeout=8); return True
-        except urllib.error.HTTPError: return True
-        except Exception: time.sleep(2)
+        if _doh_ok(host): return True
+        time.sleep(3)
     return False
 def _start_tunnel(proto="http2"):
     """start cloudflared; return (proc, log, url) only counting a URL as usable once the edge connection is REGISTERED"""
@@ -94,7 +100,7 @@ for _att, _proto in enumerate(("http2", "http2", "quic")):
         try: p.kill()
         except Exception: pass
     p, CF_LOG, URL, _reg = _start_tunnel(_proto)
-    if URL and _reg and _wait_up(URL, 15): break
+    if URL and _reg and _wait_up(URL, 30): break
     print("tunnel attempt %d (%s) not reachable (registered=%s) - retrying" % (_att + 1, _proto, _reg)); print("".join(CF_LOG)[-400:])
 print("✅ SERVER URL:", URL)
 try:
@@ -123,10 +129,7 @@ def _tun_watch():
         time.sleep(40)
         try:
             ok = p.poll() is None
-            if ok and URL:
-                try: urllib.request.urlopen(URL + "/", timeout=12)
-                except urllib.error.HTTPError as e: ok = e.code < 520
-                except Exception: ok = False
+            if ok and URL: ok = _doh_ok(URL.split("//")[-1].split("/")[0])   # public-DNS check; the Colab resolver itself may not see quick-tunnel names
             bad = 0 if ok else bad + 1
             if bad >= 2:
                 bad = 0; os.system("pkill cloudflared")
