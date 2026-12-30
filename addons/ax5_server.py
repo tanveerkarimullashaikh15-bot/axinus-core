@@ -98,9 +98,24 @@ def _start_tunnel(proto="auto"):
         if u and "egistered tunnel connection" in txt: return pr, lg, u, True
         time.sleep(1)
     return pr, lg, u, False
+NG_URL = None
+_ngt = sec("NGROK_TOKEN") if "sec" in globals() else os.environ.get("NGROK_TOKEN")
+if _ngt:
+    try:
+        os.system("pip -q install pyngrok >/dev/null 2>&1")
+        from pyngrok import ngrok as _ngrok
+        _ngrok.set_auth_token(_ngt)
+        _dom = (sec("NGROK_DOMAIN") if "sec" in globals() else os.environ.get("NGROK_DOMAIN")) or None
+        try: _ngrok.kill()
+        except Exception: pass
+        _tun = _ngrok.connect(8000, "http", domain=_dom) if _dom else _ngrok.connect(8000, "http")
+        NG_URL = str(_tun.public_url).replace("http://", "https://").rstrip("/")
+        print("ngrok tunnel:", NG_URL)
+    except Exception as _e: print("[ngrok] fail, falling back to cloudflared:", str(_e)[:200])
 os.system("pkill -f cloudflared"); time.sleep(1)
 URL = None; CF_LOG = []; p = None
-for _att, _proto in enumerate(("auto",)):   # ONE tunnel per run: repeated quick-tunnel creation from the same Colab IP gets rate-limited by Cloudflare
+if NG_URL: URL = NG_URL
+for _att, _proto in enumerate(() if NG_URL else ("auto",)):   # ONE tunnel per run: repeated quick-tunnel creation from the same Colab IP gets rate-limited by Cloudflare
     if p is not None:
         try: p.kill()
         except Exception: pass
@@ -121,7 +136,7 @@ def _ssh_tunnel():
         print("[ssh tunnel] no url:", "".join(lg)[-300:])
     except Exception as e: print("[ssh tunnel]", str(e)[:100])
     return None, None
-if URL and not _doh_ok(URL.split("//")[-1].split("/")[0]):
+if URL and not NG_URL and not _doh_ok(URL.split("//")[-1].split("/")[0]):
     print("Cloudflare naam DNS me nahi bana -> localhost.run fallback")
     _sp, _su = _ssh_tunnel()
     if _su and _wait_up(_su, 10): URL = _su; SSHP = _sp; print("fallback tunnel:", URL)
