@@ -103,15 +103,28 @@ _ngt = sec("NGROK_TOKEN") if "sec" in globals() else os.environ.get("NGROK_TOKEN
 if _ngt:
     try:
         os.system("pip -q install pyngrok >/dev/null 2>&1")
-        from pyngrok import ngrok as _ngrok
-        _ngrok.set_auth_token(_ngt)
-        _dom = (sec("NGROK_DOMAIN") if "sec" in globals() else os.environ.get("NGROK_DOMAIN")) or None
-        try: _ngrok.kill()
-        except Exception: pass
-        _tun = _ngrok.connect(8000, "http", domain=_dom) if _dom else _ngrok.connect(8000, "http")
-        NG_URL = str(_tun.public_url).replace("http://", "https://").rstrip("/")
-        print("ngrok tunnel:", NG_URL)
-    except Exception as _e: print("[ngrok] fail, falling back to cloudflared:", str(_e)[:200])
+        from pyngrok import installer as _ngi, conf as _ngc
+        _ngp = _ngc.get_default().ngrok_path
+        if not os.path.exists(_ngp): _ngi.install_ngrok(_ngp)
+        _dom = ((sec("NGROK_DOMAIN") if "sec" in globals() else os.environ.get("NGROK_DOMAIN")) or "").strip().replace("https://", "").replace("http://", "").strip("/")
+        os.system("pkill -f 'ngrok http'"); time.sleep(1)
+        subprocess.run([_ngp, "config", "add-authtoken", _ngt.strip()], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+        _cmd = [_ngp, "http", "8000", "--log", "stdout"] + (["--url", "https://" + _dom] if _dom else [])
+        _ngproc = subprocess.Popen(_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        _nglog = []
+        threading.Thread(target=lambda: [_nglog.append(l) for l in _ngproc.stdout], daemon=True).start()
+        import urllib.request as _ur, json as _jj
+        for _ in range(30):
+            time.sleep(1)
+            try:
+                _t = _jj.loads(_ur.urlopen("http://127.0.0.1:4040/api/tunnels", timeout=3).read().decode()).get("tunnels", [])
+                _pu = [x["public_url"] for x in _t if str(x.get("public_url", "")).startswith("https")]
+                if _pu: NG_URL = _pu[0].rstrip("/"); break
+            except Exception: pass
+            if _ngproc.poll() is not None: break
+        if NG_URL: print("ngrok tunnel:", NG_URL)
+        else: print("[ngrok] tunnel nahi bana:", "".join(_nglog)[-300:].replace(_ngt, "***"))
+    except Exception as _e: print("[ngrok] fail, falling back to cloudflared:", str(_e)[:200].replace(_ngt, "***"))
 os.system("pkill -f cloudflared"); time.sleep(1)
 URL = None; CF_LOG = []; p = None
 if NG_URL: URL = NG_URL
