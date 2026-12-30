@@ -115,7 +115,7 @@ def _ssh_tunnel():
         lg = []
         threading.Thread(target=lambda: [lg.append(l) for l in pr.stdout], daemon=True).start()
         for _ in range(40):
-            f = re.findall(r"https://[a-z0-9]+\.lhr\.life", "".join(lg))
+            f = re.findall(r"https://[a-z0-9.-]+\.lhr\.life", "".join(lg))
             if f: return pr, f[-1]
             time.sleep(1)
         print("[ssh tunnel] no url:", "".join(lg)[-300:])
