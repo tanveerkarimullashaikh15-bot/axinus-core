@@ -107,6 +107,24 @@ for _att, _proto in enumerate(("auto",)):   # ONE tunnel per run: repeated quick
     p, CF_LOG, URL, _reg = _start_tunnel(_proto)
     if URL and _reg and _wait_up(URL, 20): break
     print("DoH:", DOH_ERR); print("tunnel attempt %d (%s) not reachable (registered=%s) - retrying" % (_att + 1, _proto, _reg)); print("".join(CF_LOG)[-400:])
+def _ssh_tunnel():
+    """fallback when Cloudflare quick tunnels get no DNS name: localhost.run over ssh (no account, no key). Returns (proc, url) or (None, None)"""
+    try:
+        os.system("which ssh >/dev/null 2>&1 || (apt-get -qq install -y openssh-client >/dev/null 2>&1)")
+        pr = subprocess.Popen(["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "ServerAliveInterval=30", "-o", "ExitOnForwardFailure=yes", "-R", "80:127.0.0.1:8000", "nokey@localhost.run"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        lg = []
+        threading.Thread(target=lambda: [lg.append(l) for l in pr.stdout], daemon=True).start()
+        for _ in range(40):
+            f = re.findall(r"https://[a-z0-9]+\.lhr\.life", "".join(lg))
+            if f: return pr, f[-1]
+            time.sleep(1)
+        print("[ssh tunnel] no url:", "".join(lg)[-300:])
+    except Exception as e: print("[ssh tunnel]", str(e)[:100])
+    return None, None
+if URL and not _doh_ok(URL.split("//")[-1].split("/")[0]):
+    print("Cloudflare naam DNS me nahi bana -> localhost.run fallback")
+    _sp, _su = _ssh_tunnel()
+    if _su and _wait_up(_su, 10): URL = _su; SSHP = _sp; print("fallback tunnel:", URL)
 print("✅ SERVER URL:", URL)
 try:
     import hashlib, urllib.request
