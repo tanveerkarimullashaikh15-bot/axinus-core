@@ -71,6 +71,13 @@ _SOM = """
 SET-OF-MARK: red numbered circles on the screenshot = the item index N of a clickable item in SCREEN. To press one, answer {"a":"click","i":N} with that exact number. Yellow rulers on the top/left edge show 0-1000 coordinates: for something without a circle (a video thumbnail, an icon) answer {"a":"tap","x":X,"y":Y} read from the rulers, at the CENTRE of that thing.
 ORDER RULE: items in a grid/list count left-to-right, then top-to-bottom: the top-left one is the 1st. "pehla / first" = the first item of the main content, not a tab or a menu.
 If the goal says 'this/screen wala/jo dikh raha hai', NEVER search: act on what is visible. If the item is not visible, scroll once, else fail with the reason."""
+def _vis_model():
+    k = str((sec("AX_VISION_MODEL") if "sec" in globals() else os.environ.get("AX_VISION_MODEL", "")) or "lite").lower()
+    G = list(GEMINI_MODELS)
+    if k.startswith("3.6"): r = [m for m in G if "3.6" in m]
+    elif k == "flash": r = [m for m in G if "3.5" in m and "lite" not in m]
+    else: r = [m for m in G if "lite" in m]
+    return r or [m for m in G if "lite" in m]
 def _gen(model, parts, level="low"):
     from google.genai import types
     try:
@@ -80,8 +87,8 @@ def _gen(model, parts, level="low"):
         raise
 def _vis2(goal, screen, hist, shot, level):
     from google.genai import types
-    ms = [m for m in GEMINI_MODELS if "lite" in m]
-    if not ms: raise RuntimeError("flash-lite nahi")
+    ms = _vis_model()
+    if not ms: raise RuntimeError("vision model nahi mila")
     img = _overlay(shot, screen)
     txt = PH_SYS + "\n" + ui_guide_for(goal, screen) + _VR + _SOM + "\n\nGOAL: " + str(goal)[:300] + "\nRECENT:\n" + str(hist)[-1100:] + "\nSCREEN:\n" + str(screen)[:7000]
     r = _gen(ms[0], [types.Part.from_bytes(data=img, mime_type="image/jpeg"), txt], level); _meter(("gemini", ms[0]))
