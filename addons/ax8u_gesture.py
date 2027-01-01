@@ -1,6 +1,6 @@
 # AXINUS ADDON 8u - "Gesture" chip (toggles the app's hand-gesture mode: front camera, on-device only) + voice words "gesture on/off".
 GEST_JS = """<script>(function(){if(!window.AXAND||!AXAND.gestureToggle)return;
-var b=document.createElement('button');b.className='chip';b.id='gsb';var u=function(){b.textContent='\\u270B Gesture: '+(AXAND.gestureOn()?'ON':'OFF');};u();
+var b=document.createElement('button');b.className='chip';b.id='gsb';var u=function(){var on=AXAND.gestureOn(),er='';try{er=AXAND.gestureErr?String(AXAND.gestureErr()):'';}catch(e){}b.textContent='\\u270B Gesture: '+(on?'ON':'OFF'+(er?' ('+er.slice(0,45)+')':''));};u();
 b.onclick=function(){AXAND.gestureToggle();setTimeout(u,2500);setTimeout(u,6000);};
 var add=function(){var c=document.querySelector('.chips');if(c&&!document.getElementById('gsb')){c.appendChild(b);return true;}return !!document.getElementById('gsb');};
 if(!add()){var t=setInterval(function(){if(add())clearInterval(t);},1500);setTimeout(function(){clearInterval(t);},30000);}
