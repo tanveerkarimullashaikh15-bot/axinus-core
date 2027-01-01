@@ -7,6 +7,8 @@ if(!add()){var t=setInterval(function(){if(add())clearInterval(t);},1500);setTim
 var o=window.AXCMD;window.AXCMD=function(t){try{var s=String(t).toLowerCase();if(/\\bgesture\\b|haath se control|hand control/.test(s)){var on=/\\b(on|chalu|start|shuru|enable)\\b/.test(s),off=/\\b(off|band|stop|disable)\\b/.test(s);if((on&&!off&&!AXAND.gestureOn())||(off&&!on&&AXAND.gestureOn())){window.__axin='';AXAND.gestureToggle();setTimeout(u,2500);return;}}}catch(e){}if(o)return o(t);};
 })();</script>"""
 try:
-    if "gestureToggle" not in UI_HTML: UI_HTML = UI_HTML.replace("</body>", GEST_JS + "</body>", 1)
+    if "gestureToggle" not in UI_HTML:
+        _h, _s, _t = UI_HTML.rpartition("</body>")          # LAST </body> only: the shell JS has "</body>" inside a string
+        if _s: UI_HTML = _h + GEST_JS + _s + _t
     print("✅ ax8u gesture chip OK")
 except Exception as e: print("[ax8u]", e)
