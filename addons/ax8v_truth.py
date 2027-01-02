@@ -83,8 +83,8 @@ def _guard(task, final):
             if m and m.group(1) not in f and len(s) < 3000: f += "\n\n(Tool ka asli data)\n" + s
     for n, s in reversed(_TOUT):
         if n in _SHOW and 20 < len(s) < 3500:
-            ls = [l.strip() for l in s.split("\n") if l.strip()][:3]
-            if ls and not any(l[:40] in f for l in ls): f += "\n\n" + s
+            toks = set(w for w in re.findall(r"[a-z0-9]{4,}", s.lower()) if not w.isdigit()); fl = f.lower()
+            if toks and sum(1 for w in toks if w in fl) / len(toks) < 0.5: f += "\n\n" + s   # skip when the answer already covers the result (no duplicate list)
             break
     return f
 _bl_v = globals().get("_bl_v") or brain_loop

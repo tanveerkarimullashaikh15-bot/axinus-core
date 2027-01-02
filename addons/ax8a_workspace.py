@@ -215,7 +215,7 @@ def job_status(limit: int = 6):
     if not ACT: return "Abhi tak koi kaam record nahi hua (server restart ke baad)."
     out = []
     for r in ACT[-int(limit):]:
-        out.append("[%s] %s | %s | %s" % (time.strftime("%H:%M", time.localtime(r["t"])), r["status"].upper(), r["task"][:90], r["result"][:220].replace("\n", " ")))
+        out.append("[%s] %s | %s | %s" % ((now_ist() - datetime.timedelta(seconds=time.time() - r["t"])).strftime("%H:%M"), r["status"].upper(), r["task"][:90], r["result"][:220].replace("\n", " ")))
     return "\n".join(out)
 def recent_hook(task):
     rows = [r for r in ACT[-5:] if time.time() - r["t"] < 86400 and r["task"] != str(task)[:240]]

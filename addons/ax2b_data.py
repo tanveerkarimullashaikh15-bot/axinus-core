@@ -88,8 +88,10 @@ def briefing_text():
     if top: lines.append("Top khabrein: " + " | ".join(str(i + 1) + ") " + x["title"] for i, x in enumerate(top[:3])))
     if tech: lines.append("Tech: " + tech[0]["title"])
     with Stage("mail", "Reading today's tasks", "tasks.json"):
-        td = now_ist().date().isoformat(); ts = sorted([t for t in _tasks() if t["status"] == "pending" and t["due"][:10] <= td], key=lambda t: t["due"])
-    lines.append("Aaj ke tasks: " + ("; ".join(fmt_dt(t["due"]) + " " + t["title"] for t in ts[:6]) if ts else "koi pending task nahi."))
+        td = now_ist().date().isoformat(); pend = [t for t in _tasks() if t["status"] == "pending"]
+        ts = sorted([t for t in pend if t["due"][:10] == td], key=lambda t: t["due"]); old_ = sorted([t for t in pend if t["due"][:10] < td], key=lambda t: t["due"])
+    lines.append("Aaj ke tasks: " + ("; ".join(fmt_dt(t["due"]) + " " + t["title"] for t in ts[:6]) if ts else "koi task nahi."))
+    if old_: lines.append("Pichhle pending (nikal gaye): " + "; ".join(fmt_dt(t["due"]) + " " + t["title"] for t in old_[:4]))
     return "\n".join(lines) + "\nTake care, Sir."
 
 def daily_briefing(): return briefing_text()
