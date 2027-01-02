@@ -79,7 +79,7 @@ def ask(task):
     return _ask_q(task)
 # ---------- brain rule
 def _latest_rule(task):
-    return "\nLATEST-MESSAGE RULE: act ONLY on the user's newest message. Never redo, repeat, or summarise earlier requests/tool calls, and never print tables of past actions, unless the user explicitly asks for that. For a short phone command call phone_do once, then reply in one short line. If they point at something ON SCREEN ('pehla/doosra short', 'ye wala') never ask for confirmation: just do it."
+    return "\nLATEST-MESSAGE RULE: act ONLY on the user's newest message. Never redo, repeat, or summarise earlier requests/tool calls, and never print tables of past actions, unless the user explicitly asks for that. For a short PHONE command ONLY (open, scroll, tap, back, home, type, volume), call phone_do once and reply in one short line; for every other tool show its result fully. If they point at something ON SCREEN ('pehla/doosra short', 'ye wala') never ask for confirmation: just do it."
 try:
     if not any(getattr(h, "__name__", "") == "_latest_rule" for h in SYS_HOOKS): SYS_HOOKS.append(_latest_rule)
 except Exception as e: print("[ax8q] hook", e)
