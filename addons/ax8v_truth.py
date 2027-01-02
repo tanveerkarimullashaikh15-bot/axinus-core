@@ -93,12 +93,13 @@ def brain_loop(task):
     final = _bl_v(task)
     try: return _guard(task, final)
     except Exception as e: print("[ax8v] guard", str(e)[:100]); return final
-_mq_v = globals().get("_mq_v") or make_quiz
-def make_quiz(source: str, topic: str, n: int = 5):
-    return _mq_v(source, str(topic) + " (RULES: exactly ONE option is correct and the other three clearly wrong; facts must be textbook-correct; no 'all/both of the above'; end with a line 'Answers: 1-B, 2-A, ...')", n)
-make_quiz.__doc__ = _mq_v.__doc__
-try: reg_tool(make_quiz, DESC.get("make_quiz", "Create MCQ quiz from a topic or PDF"), TG.get("make_quiz", "writer"))
-except Exception as e: print("[ax8v] reg quiz", e)
+if "make_quiz" in globals() or "_mq_v" in globals():
+    _mq_v = globals().get("_mq_v") or make_quiz
+    def make_quiz(source: str, topic: str, n: int = 5):
+        return _mq_v(source, str(topic) + " (RULES: exactly ONE option is correct and the other three clearly wrong; facts must be textbook-correct; no 'all/both of the above'; end with a line 'Answers: 1-B, 2-A, ...')", n)
+    make_quiz.__doc__ = _mq_v.__doc__
+    try: reg_tool(make_quiz, DESC.get("make_quiz", "Create MCQ quiz from a topic or PDF"), TG.get("make_quiz", "writer"))
+    except Exception as e: print("[ax8v] reg quiz", e)
 # ---------- real file saving (HTML/code/text) + rules
 def save_file(name: str, content: str, folder: str = "Saved"):
     """Write a real text file (html, css, js, py, txt, json, md, csv) into Drive (AXINUS_SYSTEM/<folder>/<name>) and return a link. An .html link opens as a working web page in the browser. Use when the user wants an HTML/code/text FILE (not a PDF)."""
